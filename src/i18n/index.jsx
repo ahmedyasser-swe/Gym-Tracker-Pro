@@ -28,6 +28,12 @@ function dayLabel(name, lang) {
   return match ? `يوم ${match[1]}` : name
 }
 
+// Latin digits joined by a hyphen read backwards inside Arabic text ("2-3"
+// shows as "3-2"), so a range is wrapped in a left-to-right isolate. The marks
+// are zero width, so nothing about spacing or layout changes.
+const NUM_RANGE = /(\d+(?:[.,]\d+)?\s*[-\u2013]\s*\d+(?:[.,]\d+)?)/g
+const keepRangeOrder = (text) => text.replace(NUM_RANGE, '\u2066$1\u2069')
+
 const LanguageContext = createContext({ lang: 'en', dir: 'ltr', setLang: () => {}, t: (key) => key, dayLabel: (name) => name })
 
 export function LanguageProvider({ children }) {
@@ -57,7 +63,7 @@ export function LanguageProvider({ children }) {
       if (vars) {
         text = text.replace(/\{(\w+)\}/g, (match, name) => (vars[name] != null ? String(vars[name]) : match))
       }
-      return text
+      return lang === 'ar' ? keepRangeOrder(text) : text
     },
   }), [lang, dir])
 

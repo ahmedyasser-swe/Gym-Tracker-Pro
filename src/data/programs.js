@@ -571,23 +571,21 @@ export const PROGRAMS = [
     name: 'Full Body Starter',
     short: 'FB',
     level: 'Beginner',
-    tagline: 'Three short sessions a week. The fastest way to learn the main lifts.',
-    split:
-      'Every session trains the whole body: a squat, a push, a pull, a hinge and some core work, three times a week. Each muscle is trained often instead of once, and you repeat the same few movements until they feel natural.',
-    suits: 'A true beginner. This is the one to pick for your first three to six months.',
-    suitsShort: 'First three to six months of training',
-    sessionLook:
-      'Every session looks roughly the same shape - squat, press, pull, hinge, core - with the order changed, so nothing is ever completely new.',
     session: '45-60 min',
     focus: ['Full body'],
     week: [1, 0, 2, 0, 3, 0, 0],
+    progression: {
+      loadIncrement: '2.5 kg barbell, 2 kg per dumbbell, one pin on machines',
+      deloadEveryWeeks: 7,
+    },
+    warmup: '5 min easy cardio, then 2 ramp sets on the first lift',
     days: [
       {
         title: 'Full Body A',
         focus: 'Squat, push, pull',
         exercises: [
           { id: 'back-squat', sets: 3, reps: '5-8', rest: '2-3 min' },
-          { id: 'bench-press', sets: 3, reps: '5-8', rest: '2-3 min' },
+          { id: 'bench-press', sets: 4, reps: '5-8', rest: '2-3 min' },
           { id: 'lat-pulldown', sets: 3, reps: '8-12', rest: '90 sec' },
           { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2 min' },
           { id: 'plank', sets: 3, reps: '30-45 sec', rest: '60 sec' },
@@ -598,9 +596,10 @@ export const PROGRAMS = [
         focus: 'Hinge, press, row',
         exercises: [
           { id: 'romanian-deadlift', sets: 3, reps: '6-8', rest: '2-3 min' },
-          { id: 'incline-dumbbell-press', sets: 3, reps: '8-12', rest: '2 min' },
+          { id: 'incline-dumbbell-press', sets: 4, reps: '8-12', rest: '2 min' },
           { id: 'seated-cable-row', sets: 3, reps: '8-12', rest: '90 sec' },
-          { id: 'walking-lunge', sets: 2, reps: '10 per leg', rest: '90 sec' },
+          { id: 'walking-lunge', sets: 3, reps: '10 per leg', rest: '90 sec' },
+          { id: 'standing-calf-raise', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'cable-crunch', sets: 3, reps: '12-15', rest: '60 sec' },
         ],
       },
@@ -610,9 +609,10 @@ export const PROGRAMS = [
         exercises: [
           { id: 'leg-press', sets: 3, reps: '10-12', rest: '2 min' },
           { id: 'overhead-press', sets: 3, reps: '6-10', rest: '2 min' },
-          { id: 'pull-up', sets: 3, reps: '5-8', rest: '2 min' },
-          { id: 'leg-curl', sets: 3, reps: '10-12', rest: '90 sec' },
+          { id: 'lat-pulldown', sets: 3, reps: '6-8', rest: '2 min' },
+          { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2 min' },
           { id: 'face-pull', sets: 2, reps: '15', rest: '60 sec' },
+          { id: 'plank', sets: 3, reps: '30-45 sec', rest: '60 sec' },
         ],
       },
     ],
@@ -622,16 +622,14 @@ export const PROGRAMS = [
     name: 'Push Pull Legs',
     short: 'PPL',
     level: 'Intermediate',
-    tagline: 'Six days, two rounds: push one day, pull the next, then legs.',
-    split:
-      'Push days train chest, shoulders and triceps. Pull days train back and biceps. Leg days train quads, hamstrings and calves. Muscles that work together are trained together, so each group gets a full session and then rests while the others work.',
-    suits: 'Someone with a few months of training behind them who can get to the gym most days.',
-    suitsShort: 'A few months in, can train most days',
-    sessionLook:
-      'Each session hits one pattern of movement - push, then pull, then legs - and the whole thing runs twice in a week, so everything is trained twice.',
     session: '60-75 min',
     focus: ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms'],
-    week: [1, 2, 3, 4, 5, 6, 0],
+    week: [1, 2, 3, 0, 4, 5, 6],
+    progression: {
+      loadIncrement: '2.5 kg barbell, 2 kg per dumbbell, one pin on machines',
+      deloadEveryWeeks: 7,
+    },
+    warmup: '5 min easy cardio, then 2 ramp sets on the first lift',
     days: [
       {
         title: 'Push A',
@@ -664,7 +662,7 @@ export const PROGRAMS = [
           { id: 'back-squat', sets: 4, reps: '6-8', rest: '3 min' },
           { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2-3 min' },
           { id: 'leg-press', sets: 3, reps: '10-12', rest: '2 min' },
-          { id: 'leg-curl', sets: 3, reps: '10-12', rest: '90 sec' },
+          { id: 'leg-curl', sets: 4, reps: '10-12', rest: '90 sec' },
           { id: 'standing-calf-raise', sets: 4, reps: '12-15', rest: '60 sec' },
           { id: 'hanging-leg-raise', sets: 3, reps: '10-15', rest: '60 sec' },
         ],
@@ -697,8 +695,8 @@ export const PROGRAMS = [
         exercises: [
           { id: 'front-squat', sets: 4, reps: '6-8', rest: '3 min' },
           { id: 'hip-thrust', sets: 3, reps: '8-10', rest: '2-3 min' },
+          { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2 min' },
           { id: 'bulgarian-split-squat', sets: 3, reps: '8-10 per leg', rest: '90 sec' },
-          { id: 'leg-extension', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'seated-calf-raise', sets: 4, reps: '15-20', rest: '60 sec' },
           { id: 'cable-crunch', sets: 3, reps: '12-15', rest: '60 sec' },
         ],
@@ -710,16 +708,14 @@ export const PROGRAMS = [
     name: 'Upper / Lower',
     short: 'U/L',
     level: 'Beginner',
-    tagline: 'Four days: one heavy upper and lower, one lighter round of each.',
-    split:
-      'Two upper-body days and two lower-body days, alternating through the week. Each half of the body is trained twice, with fewer exercises per session than a full-body day and more sets for each muscle.',
-    suits: 'A true beginner, or someone finishing a full-body program who wants more work per muscle.',
-    suitsShort: 'Beginners, or after a full-body program',
-    sessionLook:
-      'Four days a week: a heavier upper day and a heavier lower day, then a lighter upper and a lighter lower day.',
     session: '55-70 min',
     focus: ['Chest', 'Back', 'Legs', 'Shoulders'],
     week: [1, 2, 0, 3, 4, 0, 0],
+    progression: {
+      loadIncrement: '2.5 kg barbell, 2 kg per dumbbell, one pin on machines',
+      deloadEveryWeeks: 7,
+    },
+    warmup: '5 min easy cardio, then 2 ramp sets on the first lift',
     days: [
       {
         title: 'Upper A',
@@ -729,6 +725,7 @@ export const PROGRAMS = [
           { id: 'barbell-row', sets: 4, reps: '6-8', rest: '2-3 min' },
           { id: 'overhead-press', sets: 3, reps: '6-8', rest: '2-3 min' },
           { id: 'lat-pulldown', sets: 3, reps: '8-10', rest: '90 sec' },
+          { id: 'dumbbell-lateral-raise', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'barbell-curl', sets: 3, reps: '10', rest: '60 sec' },
           { id: 'triceps-pushdown', sets: 3, reps: '10', rest: '60 sec' },
         ],
@@ -740,7 +737,7 @@ export const PROGRAMS = [
           { id: 'back-squat', sets: 4, reps: '5-6', rest: '3 min' },
           { id: 'romanian-deadlift', sets: 3, reps: '8', rest: '2-3 min' },
           { id: 'leg-press', sets: 3, reps: '10', rest: '2 min' },
-          { id: 'leg-curl', sets: 3, reps: '10-12', rest: '90 sec' },
+          { id: 'leg-curl', sets: 4, reps: '10-12', rest: '90 sec' },
           { id: 'standing-calf-raise', sets: 4, reps: '12', rest: '60 sec' },
           { id: 'hanging-leg-raise', sets: 3, reps: '10-15', rest: '60 sec' },
         ],
@@ -751,6 +748,7 @@ export const PROGRAMS = [
         exercises: [
           { id: 'incline-dumbbell-press', sets: 4, reps: '8-12', rest: '2 min' },
           { id: 'chest-supported-row', sets: 4, reps: '8-12', rest: '2 min' },
+          { id: 'cable-fly', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'cable-lateral-raise', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'lat-pulldown', sets: 3, reps: '10-12', rest: '90 sec' },
           { id: 'incline-dumbbell-curl', sets: 3, reps: '10-12', rest: '60 sec' },
@@ -761,8 +759,8 @@ export const PROGRAMS = [
         title: 'Lower B',
         focus: 'Hinge focus',
         exercises: [
-          { id: 'deadlift', sets: 4, reps: '5', rest: '3 min' },
-          { id: 'front-squat', sets: 3, reps: '8', rest: '2-3 min' },
+          { id: 'deadlift', sets: 3, reps: '5', rest: '3 min' },
+          { id: 'back-squat', sets: 3, reps: '8-10', rest: '2-3 min' },
           { id: 'bulgarian-split-squat', sets: 3, reps: '10 per leg', rest: '90 sec' },
           { id: 'leg-extension', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'seated-calf-raise', sets: 4, reps: '15', rest: '60 sec' },
@@ -776,16 +774,14 @@ export const PROGRAMS = [
     name: 'Anterior / Posterior',
     short: 'A/P',
     level: 'Intermediate',
-    tagline: 'Four days split by what the muscle does: front of the body, then back.',
-    split:
-      'The week is split by what the muscle does rather than where it sits. One day trains the front of the body - squatting and pressing - and the next trains the back - hinging and pulling. Your back gets a whole session instead of the last few sets of an upper day.',
-    suits: 'Someone with a few months behind them who wants more direct back work.',
-    suitsShort: 'A few months in, wants more back work',
-    sessionLook:
-      'Four days a week, alternating front and back, so each pattern of movement comes up twice.',
     session: '60-70 min',
     focus: ['Quads', 'Chest', 'Back', 'Hamstrings', 'Shoulders'],
-    week: [1, 2, 0, 3, 4, 0, 0],
+    week: [1, 0, 2, 0, 3, 0, 4],
+    progression: {
+      loadIncrement: '2.5 kg barbell, 2 kg per dumbbell, one pin on machines',
+      deloadEveryWeeks: 7,
+    },
+    warmup: '5 min easy cardio, then 2 ramp sets on the first lift',
     days: [
       {
         title: 'Anterior 1',
@@ -795,6 +791,7 @@ export const PROGRAMS = [
           { id: 'incline-barbell-press', sets: 4, reps: '6-8', rest: '2-3 min' },
           { id: 'leg-extension', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'seated-dumbbell-shoulder-press', sets: 3, reps: '8-10', rest: '2 min' },
+          { id: 'cable-lateral-raise', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'cable-fly', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'hanging-leg-raise', sets: 3, reps: '10-15', rest: '60 sec' },
         ],
@@ -808,6 +805,7 @@ export const PROGRAMS = [
           { id: 'leg-curl', sets: 3, reps: '10-12', rest: '90 sec' },
           { id: 'chest-supported-row', sets: 3, reps: '8-12', rest: '2 min' },
           { id: 'face-pull', sets: 3, reps: '15', rest: '60 sec' },
+          { id: 'barbell-curl', sets: 3, reps: '8-12', rest: '60 sec' },
           { id: 'standing-calf-raise', sets: 4, reps: '12-15', rest: '60 sec' },
         ],
       },
@@ -819,7 +817,9 @@ export const PROGRAMS = [
           { id: 'dumbbell-bench-press', sets: 4, reps: '8-12', rest: '2 min' },
           { id: 'walking-lunge', sets: 3, reps: '10 per leg', rest: '90 sec' },
           { id: 'overhead-press', sets: 3, reps: '8-10', rest: '2 min' },
+          { id: 'cable-lateral-raise', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'triceps-pushdown', sets: 3, reps: '10-12', rest: '60 sec' },
+          { id: 'overhead-cable-extension', sets: 3, reps: '10-12', rest: '60 sec' },
           { id: 'cable-crunch', sets: 3, reps: '12-15', rest: '60 sec' },
         ],
       },
@@ -832,6 +832,7 @@ export const PROGRAMS = [
           { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2 min' },
           { id: 'lat-pulldown', sets: 3, reps: '10-12', rest: '90 sec' },
           { id: 'rear-delt-fly', sets: 3, reps: '15', rest: '60 sec' },
+          { id: 'incline-dumbbell-curl', sets: 3, reps: '10-12', rest: '60 sec' },
           { id: 'seated-calf-raise', sets: 4, reps: '15-20', rest: '60 sec' },
         ],
       },
@@ -842,16 +843,14 @@ export const PROGRAMS = [
     name: 'Arnold Split',
     short: 'ARN',
     level: 'Advanced',
-    tagline: 'Chest and back together, then shoulders and arms, then legs. Twice.',
-    split:
-      'Chest and back share a session, shoulders and arms share the next, then legs on their own, then the whole round repeats. Pairing a push with a pull on the same day keeps you moving between sets instead of standing around.',
-    suits: 'Someone experienced, with a year or more of steady training. The amount of work per week is high.',
-    suitsShort: 'A year or more of steady training',
-    sessionLook:
-      'Six days a week at roughly an hour and a quarter, with two sessions for every body part.',
     session: '75-90 min',
     focus: ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs'],
-    week: [1, 2, 3, 4, 5, 6, 0],
+    week: [1, 2, 3, 0, 4, 5, 6],
+    progression: {
+      loadIncrement: '2.5 kg barbell, 2 kg per dumbbell, one pin on machines',
+      deloadEveryWeeks: 7,
+    },
+    warmup: '5 min easy cardio, then 2 ramp sets on the first lift',
     days: [
       {
         title: 'Chest & Back A',
@@ -873,6 +872,7 @@ export const PROGRAMS = [
           { id: 'dumbbell-lateral-raise', sets: 4, reps: '12-15', rest: '60 sec' },
           { id: 'barbell-curl', sets: 3, reps: '8-12', rest: '60 sec' },
           { id: 'skull-crusher', sets: 3, reps: '10-12', rest: '90 sec' },
+          { id: 'overhead-cable-extension', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'rear-delt-fly', sets: 3, reps: '15', rest: '60 sec' },
           { id: 'hammer-curl', sets: 3, reps: '10-12', rest: '60 sec' },
         ],
@@ -882,8 +882,8 @@ export const PROGRAMS = [
         focus: 'Quads, hamstrings, calves',
         exercises: [
           { id: 'back-squat', sets: 4, reps: '6-8', rest: '3 min' },
-          { id: 'leg-press', sets: 3, reps: '10-12', rest: '2 min' },
-          { id: 'leg-curl', sets: 3, reps: '10-12', rest: '90 sec' },
+          { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2-3 min' },
+          { id: 'leg-curl', sets: 4, reps: '10-12', rest: '90 sec' },
           { id: 'standing-calf-raise', sets: 4, reps: '12-15', rest: '60 sec' },
           { id: 'hanging-leg-raise', sets: 3, reps: '10-15', rest: '60 sec' },
         ],
@@ -907,7 +907,7 @@ export const PROGRAMS = [
           { id: 'seated-dumbbell-shoulder-press', sets: 4, reps: '8-12', rest: '2 min' },
           { id: 'cable-lateral-raise', sets: 4, reps: '15', rest: '60 sec' },
           { id: 'incline-dumbbell-curl', sets: 3, reps: '10-12', rest: '60 sec' },
-          { id: 'triceps-pushdown', sets: 3, reps: '12-15', rest: '60 sec' },
+          { id: 'triceps-pushdown', sets: 4, reps: '12-15', rest: '60 sec' },
           { id: 'face-pull', sets: 3, reps: '15', rest: '60 sec' },
           { id: 'preacher-curl', sets: 3, reps: '10-12', rest: '60 sec' },
         ],
@@ -917,9 +917,9 @@ export const PROGRAMS = [
         focus: 'Quads, glutes, calves',
         exercises: [
           { id: 'front-squat', sets: 4, reps: '6-8', rest: '3 min' },
+          { id: 'hip-thrust', sets: 3, reps: '8-10', rest: '2-3 min' },
           { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2 min' },
           { id: 'bulgarian-split-squat', sets: 3, reps: '10 per leg', rest: '90 sec' },
-          { id: 'leg-extension', sets: 3, reps: '15', rest: '60 sec' },
           { id: 'seated-calf-raise', sets: 4, reps: '15-20', rest: '60 sec' },
           { id: 'cable-crunch', sets: 3, reps: '12-15', rest: '60 sec' },
         ],
@@ -931,16 +931,14 @@ export const PROGRAMS = [
     name: 'Body Part Split',
     short: 'BPS',
     level: 'Intermediate',
-    tagline: 'One muscle group a day: chest, back, shoulders, arms, legs.',
-    split:
-      'One muscle group per day: chest, back, shoulders, arms, then legs. Each muscle gets a whole session to itself and then close to a week to recover before it comes round again.',
-    suits: 'Someone with a few months behind them who likes one clear job per session.',
-    suitsShort: 'A few months in, one body part a day',
-    sessionLook:
-      'Five days a week, one body part a day, about an hour each, with the whole week planned around the exercises you actually enjoy.',
     session: '60-75 min',
     focus: ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs'],
     week: [1, 2, 0, 3, 4, 5, 0],
+    progression: {
+      loadIncrement: '2.5 kg barbell, 2 kg per dumbbell, one pin on machines',
+      deloadEveryWeeks: 7,
+    },
+    warmup: '5 min easy cardio, then 2 ramp sets on the first lift',
     days: [
       {
         title: 'Chest',
@@ -948,9 +946,8 @@ export const PROGRAMS = [
         exercises: [
           { id: 'bench-press', sets: 4, reps: '6-8', rest: '2-3 min' },
           { id: 'incline-dumbbell-press', sets: 4, reps: '8-12', rest: '2 min' },
-          { id: 'cable-fly', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'dip', sets: 3, reps: '8-12', rest: '2 min' },
-          { id: 'pec-deck', sets: 3, reps: '15', rest: '60 sec' },
+          { id: 'cable-fly', sets: 3, reps: '12-15', rest: '60 sec' },
         ],
       },
       {
@@ -961,7 +958,6 @@ export const PROGRAMS = [
           { id: 'lat-pulldown', sets: 4, reps: '8-12', rest: '2 min' },
           { id: 'barbell-row', sets: 4, reps: '6-8', rest: '2-3 min' },
           { id: 'seated-cable-row', sets: 3, reps: '10-12', rest: '90 sec' },
-          { id: 'straight-arm-pulldown', sets: 3, reps: '15', rest: '60 sec' },
         ],
       },
       {
@@ -969,8 +965,8 @@ export const PROGRAMS = [
         focus: 'Shoulders, rear shoulders',
         exercises: [
           { id: 'overhead-press', sets: 4, reps: '6-8', rest: '2-3 min' },
-          { id: 'seated-dumbbell-shoulder-press', sets: 3, reps: '8-12', rest: '2 min' },
           { id: 'dumbbell-lateral-raise', sets: 4, reps: '12-15', rest: '60 sec' },
+          { id: 'cable-lateral-raise', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'rear-delt-fly', sets: 3, reps: '15', rest: '60 sec' },
           { id: 'face-pull', sets: 3, reps: '15', rest: '60 sec' },
         ],
@@ -992,10 +988,12 @@ export const PROGRAMS = [
         focus: 'Quads, hamstrings, calves',
         exercises: [
           { id: 'back-squat', sets: 4, reps: '6-8', rest: '3 min' },
-          { id: 'romanian-deadlift', sets: 3, reps: '8-10', rest: '2-3 min' },
+          { id: 'romanian-deadlift', sets: 4, reps: '8-10', rest: '2-3 min' },
           { id: 'leg-press', sets: 3, reps: '10-12', rest: '2 min' },
-          { id: 'leg-curl', sets: 3, reps: '12-15', rest: '90 sec' },
+          { id: 'leg-curl', sets: 4, reps: '10-12', rest: '90 sec' },
+          { id: 'leg-extension', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'standing-calf-raise', sets: 4, reps: '12-15', rest: '60 sec' },
+          { id: 'seated-calf-raise', sets: 3, reps: '15-20', rest: '60 sec' },
           { id: 'hanging-leg-raise', sets: 3, reps: '10-15', rest: '60 sec' },
         ],
       },
@@ -1003,7 +1001,6 @@ export const PROGRAMS = [
   },
 ]
 
-/** The exercise record behind a program row, with the program's sets and reps attached. */
 export function resolveExercise(row) {
   const base = EXERCISES[row.id]
   if (!base) return null

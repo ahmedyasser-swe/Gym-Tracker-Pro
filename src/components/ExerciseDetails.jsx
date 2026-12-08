@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useT } from '../i18n/index.jsx'
+import { localizeRest } from '../utils/helpers.js'
 
 /**
  * The details sheet for one exercise: the movement animation, the sets and reps
@@ -7,8 +9,13 @@ import { useEffect, useState } from 'react'
  * The animation is an animated WebP from the Open Exercises Dataset (see
  * data/exerciseMedia.js). If the file cannot load, or a movement has no record
  * in that dataset, the same box shows a placeholder instead of an empty frame.
+ *
+ * The exercise name, muscles, steps and cue are still English data, so the sheet
+ * keeps a left-to-right flow; the dose row takes the app's own direction so its
+ * labels read in the right order in Arabic.
  */
 export default function ExerciseDetails({ exercise, programName, dayTitle, onClose }) {
+  const { t, dir } = useT()
   const [imageFailed, setImageFailed] = useState(false)
 
   useEffect(() => {
@@ -49,7 +56,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
         aria-labelledby="ex-detail-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <button className="ex-detail-close" onClick={onClose} aria-label="Close exercise details">
+        <button className="ex-detail-close" onClick={onClose} aria-label={t('exercise.closeDetails')}>
           <i className="bi bi-x-lg"></i>
         </button>
 
@@ -58,11 +65,11 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
             <div className="ex-figure-frame">
               <img
                 src={exercise.image}
-                alt={exercise.imageAlt || `Animation of ${exercise.name}`}
+                alt={exercise.imageAlt || t('exercise.imageAlt', { name: exercise.name })}
                 onError={() => setImageFailed(true)}
               />
             </div>
-            {shownAs && <figcaption className="ex-figure-caption">Shown as {shownAs}</figcaption>}
+            {shownAs && <figcaption className="ex-figure-caption">{t('exercise.shownAs', { name: shownAs })}</figcaption>}
           </figure>
         ) : (
           <div className="ex-figure ex-figure-empty" data-slot="exercise-image">
@@ -71,7 +78,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
             </div>
             <div className="ex-figure-text">
               <span className="ex-figure-name">{exercise.name}</span>
-              <span className="ex-figure-note">No animation for this one yet</span>
+              <span className="ex-figure-note">{t('exercise.noAnimation')}</span>
             </div>
           </div>
         )}
@@ -84,22 +91,22 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
           </div>
           <h3 id="ex-detail-title">{exercise.name}</h3>
 
-          <div className="ex-dose">
+          <div className="ex-dose" dir={dir}>
             <div className="ex-dose-item">
               <span className="ex-dose-value">{exercise.sets}</span>
-              <span className="ex-dose-label">Sets</span>
+              <span className="ex-dose-label">{t('exercise.detailSets')}</span>
             </div>
             <div className="ex-dose-item">
               <span className="ex-dose-value">{exercise.reps}</span>
-              <span className="ex-dose-label">Reps</span>
+              <span className="ex-dose-label">{t('exercise.detailReps')}</span>
             </div>
             <div className="ex-dose-item">
-              <span className="ex-dose-value">{exercise.rest}</span>
-              <span className="ex-dose-label">Rest</span>
+              <span className="ex-dose-value">{localizeRest(exercise.rest, t)}</span>
+              <span className="ex-dose-label">{t('exercise.detailRest')}</span>
             </div>
           </div>
 
-          <h4 className="ex-section-title">How to do it</h4>
+          <h4 className="ex-section-title">{t('exercise.howto')}</h4>
           <ol className="ex-steps">
             {exercise.howto.map((step) => (
               <li key={step}>{step}</li>

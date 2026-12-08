@@ -242,3 +242,12 @@ export function normaliseWorkoutData(raw) {
 export function isValidWorkoutData(data) {
   return normaliseWorkoutData(data).ok
 }
+
+// Rest values are stored with English units ("2-3 min", "60 sec"). Read through
+// a copy key so the unit follows the interface language; anything unexpected is
+// returned untouched.
+export function localizeRest(rest, t) {
+  const match = /^(\d+(?:\s*[-\u2013]\s*\d+)?)\s*(min|sec)$/i.exec(String(rest || '').trim())
+  if (!match || typeof t !== 'function') return rest
+  return t(`program.restUnit.${match[2].toLowerCase()}`, { n: match[1] })
+}
