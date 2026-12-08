@@ -1,8 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import PlanView from './components/PlanView.jsx'
 import ExercisesView from './components/ExercisesView.jsx'
+import ProgramsView from './components/ProgramsView.jsx'
+import ProgramStartPrompt from './components/ProgramStartPrompt.jsx'
 import SettingsView from './components/SettingsView.jsx'
 import AuthScreen from './components/AuthScreen.jsx'
 import Toast from './components/Toast.jsx'
@@ -13,6 +15,12 @@ import { supabaseConfigured } from './lib/supabase.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 import { displayName } from './utils/names.js'
 import { useT } from './i18n/index.jsx'
+import {
+  buildProgramDays,
+  hasOwnPlan,
+  markProgramPromptSeen,
+  programPromptSeen,
+} from './lib/programPlan.js'
 
 export default function App() {
   const { session, loading, signIn, signUp, signOut } = useAuth()
@@ -63,10 +71,50 @@ function Tracker({ session, onSignOut }) {
 
   const { days, setDays, replaceAll, loadLatest, loading, error, justSaved } = useWorkoutProgram(session, pushToast)
   const firstName = displayName(firstNameFromSession(session), lang)
+  const userId = session?.user?.id || ''
 
   const resetToDefault = async () => {
     await replaceAll(defaultDays())
     setActiveDayId(null)
+  }
+
+  // A program becomes the person's plan. The confirmation and the toast belong
+  // to whichever screen asked for it.
+  const applyProgram = useCallback(
+    async (program) => {
+      await replaceAll(buildProgramDays(program))
+      setActiveDayId(null)
+    },
+    [replaceAll, setActiveDayId]
+  )
+
+  // The first-run question is asked once per account, and only while the plan is
+  // still empty. Once it is answered or closed it does not come back.
+  const [showStartPrompt, setShowStartPrompt] = useState(false)
+  const promptCheckedRef = useRef(false)
+
+  useEffect(() => {
+    if (loading || promptCheckedRef.current || !userId) return
+    promptCheckedRef.current = true
+    if (hasOwnPlan(days) || programPromptSeen(userId)) return
+    setShowStartPrompt(true)
+  }, [loading, days, userId])
+
+  const closeStartPrompt = () => {
+    markProgramPromptSeen(userId)
+    setShowStartPrompt(false)
+  }
+
+  const startFromPrompt = async (program) => {
+    markProgramPromptSeen(userId)
+    setShowStartPrompt(false)
+    try {
+      await applyProgram(program)
+      pushToast(`${program.name} is now your plan`)
+      setPage('plan')
+    } catch (err) {
+      pushToast(`Could not start that program: ${err.message}`, 'error')
+    }
   }
 
   return (
@@ -106,6 +154,15 @@ function Tracker({ session, onSignOut }) {
               <ExercisesView days={days} onNavigate={setPage} setActiveDayId={setActiveDayId} />
             )}
 
+            {page === 'programs' && (
+              <ProgramsView
+                days={days}
+                onUseProgram={applyProgram}
+                onToast={pushToast}
+                onNavigate={setPage}
+              />
+            )}
+
             {page === 'settings' && (
               <SettingsView
                 days={days}
@@ -130,6 +187,21 @@ function Tracker({ session, onSignOut }) {
       )}
 
       <Toast toasts={toasts} />
+
+      {showStartPrompt && (
+        <ProgramStartPrompt
+          onApply={startFromPrompt}
+          onBuildOwn={() => {
+            closeStartPrompt()
+            setPage('plan')
+          }}
+          onBrowse={() => {
+            closeStartPrompt()
+            setPage('programs')
+          }}
+          onClose={closeStartPrompt}
+        />
+      )}
     </div>
   )
 }

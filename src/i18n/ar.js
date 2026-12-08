@@ -2,6 +2,7 @@
 const ar = {
   'nav.dashboard': 'لوحة التحكم',
   'nav.plan': 'خطة التمرين',
+  'nav.programs': 'البرامج',
   'nav.exercises': 'التمارين',
   'nav.settings': 'الإعدادات',
   'nav.aria': 'التنقل الرئيسي',
