@@ -118,10 +118,7 @@ function Tracker({ session, onSignOut }) {
           </>
         )}
 
-        <div className="footer-brand">
-          <b>Ahmed Yasser</b><br />
-          © 2026 All Rights Reserved.
-        </div>
+        <div className="footer-brand">© 2026 · AY</div>
       </main>
 
       {justSaved && (
