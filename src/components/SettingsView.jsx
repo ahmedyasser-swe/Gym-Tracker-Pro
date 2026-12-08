@@ -155,7 +155,7 @@ export default function SettingsView({
 
       <div className="card">
         <div className="settings-row">
-          <div>
+          <div dir="ltr">
             <h4>Training program</h4>
             <p>
               {appliedProgram
@@ -222,7 +222,7 @@ export default function SettingsView({
         </div>
       </div>
 
-      <div className="settings-credit">
+      <div className="settings-credit" dir="ltr">
         <i className="bi bi-info-circle" aria-hidden="true"></i>
         <p>
           <b>{MEDIA_CREDIT.title}.</b> {MEDIA_CREDIT.text}{' '}
