@@ -43,7 +43,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
           <textarea
             className="day-desc-input"
             rows={1}
-            placeholder="Optional description for this day..."
+            placeholder="Description for this day..."
             value={day.description}
             onChange={(e) => updateDay({ description: e.target.value })}
             aria-label="Day description"
