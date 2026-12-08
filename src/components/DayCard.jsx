@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import ExerciseCard from './ExerciseCard.jsx'
-import { newExercise, dayStats } from '../utils/helpers.js'
+import { newExercise, dayStats, dayStatus } from '../utils/helpers.js'
 
 const STATUS_LABELS = {
   'not-started': 'Not Started',
@@ -10,12 +10,15 @@ const STATUS_LABELS = {
 
 export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
   const [confirmDeleteDay, setConfirmDeleteDay] = useState(false)
+  const [focusExerciseId, setFocusExerciseId] = useState(null)
   const stats = dayStats(day)
 
   const updateDay = (patch) => onUpdateDay({ ...day, ...patch })
 
   const addExercise = () => {
-    updateDay({ exercises: [...day.exercises, newExercise()] })
+    const exercise = newExercise()
+    updateDay({ exercises: [...day.exercises, exercise] })
+    setFocusExerciseId(exercise.id)
     onToast('Exercise added successfully')
   }
 
@@ -56,16 +59,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
         </div>
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-          <select
-            className="status-select"
-            value={day.status}
-            onChange={(e) => updateDay({ status: e.target.value })}
-            aria-label="Workout status"
-          >
-            {Object.entries(STATUS_LABELS).map(([val, label]) => (
-              <option key={val} value={val}>{label}</option>
-            ))}
-          </select>
+          <span className={`status-select status-${dayStatus(day)}`} aria-label="Workout status">{STATUS_LABELS[dayStatus(day)]}</span>
           {confirmDeleteDay ? (
             <>
               <button className="btn btn-sm btn-danger" onClick={() => { onDeleteDay(); onToast('Day deleted') }}>Confirm delete</button>
@@ -90,10 +84,12 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
         </div>
       ) : (
         <>
-          {day.exercises.map((ex) => (
+          {day.exercises.map((ex, index) => (
             <ExerciseCard
               key={ex.id}
               exercise={ex}
+              number={index + 1}
+              autoFocus={ex.id === focusExerciseId}
               onUpdate={(updated) => updateExercise(ex.id, updated)}
               onDelete={() => deleteExercise(ex.id)}
               onToast={onToast}

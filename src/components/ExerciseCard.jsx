@@ -2,7 +2,7 @@ import { useState } from 'react'
 import SetRow from './SetRow.jsx'
 import { newSet } from '../utils/helpers.js'
 
-export default function ExerciseCard({ exercise, onUpdate, onDelete, onToast }) {
+export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, onDelete, onToast }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const update = (patch) => onUpdate({ ...exercise, ...patch })
@@ -27,6 +27,15 @@ export default function ExerciseCard({ exercise, onUpdate, onDelete, onToast }) 
     <div className="exercise-card">
       <div className="exercise-head">
         <div className="exercise-title-row">
+          <span className="exercise-number">{number}</span>
+          <input
+            className={`exercise-name-input ${exercise.completed ? 'done-text' : ''}`}
+            autoFocus={autoFocus}
+            value={exercise.name}
+            onChange={(e) => update({ name: e.target.value })}
+            aria-label="Exercise name"
+            placeholder="Exercise name"
+          />
           <button
             className={`exercise-check ${exercise.completed ? 'done' : ''}`}
             onClick={toggleComplete}
@@ -35,13 +44,6 @@ export default function ExerciseCard({ exercise, onUpdate, onDelete, onToast }) 
           >
             <i className="bi bi-check-lg"></i>
           </button>
-          <input
-            className={`exercise-name-input ${exercise.completed ? 'done-text' : ''}`}
-            value={exercise.name}
-            onChange={(e) => update({ name: e.target.value })}
-            aria-label="Exercise name"
-            placeholder="Exercise name"
-          />
         </div>
         {confirmDelete ? (
           <div style={{ display: 'flex', gap: 6 }}>

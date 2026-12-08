@@ -9,6 +9,8 @@
   --red-glow: rgba(229, 32, 42, 0.35);
   --blue: #3b82f6;
   --green: #22c55e;
+  --navy: #1e40af;
+  --navy-light: #7ea3ff;
   --amber: #f59e0b;
   --radius-lg: 18px;
   --radius-md: 12px;
@@ -228,6 +230,8 @@ a { color: inherit; }
 }
 .stat-value { font-family: var(--font-display); font-size: 34px; line-height: 1; margin-bottom: 4px; }
 .stat-label { color: var(--text-dim); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600; }
+.stat-card.positive .stat-icon { background: rgba(30,64,175,0.35); color: var(--navy-light); }
+.stat-card.positive .stat-value { color: var(--navy-light); }
 
 /* ---------- Day pills ---------- */
 .day-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
@@ -246,7 +250,7 @@ a { color: inherit; }
 .day-pill:hover { border-color: var(--red); color: var(--text); }
 .day-pill.active { background: linear-gradient(135deg, var(--red), #a51117); border-color: transparent; color: #fff; box-shadow: 0 4px 16px var(--red-glow); }
 .day-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); }
-.day-pill.status-completed .dot { background: var(--green); }
+.day-pill.status-completed .dot { background: var(--navy-light); }
 .day-pill.status-in-progress .dot { background: var(--amber); }
 .day-pill.active .dot { background: #fff; }
 .day-pill-add { border-style: dashed; }
@@ -268,9 +272,10 @@ a { color: inherit; }
   background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
   padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer;
 }
+.status-select.status-completed { background: rgba(30,64,175,0.35); border-color: var(--navy-light); color: #dbe6ff; }
 
 .progress-bar-track { height: 8px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--red), #ff6b6b); border-radius: 6px; transition: width .4s ease; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--navy), var(--navy-light)); border-radius: 6px; transition: width .4s ease; }
 
 .day-meta-row { display: flex; gap: 18px; color: var(--text-dim); font-size: 13px; margin-bottom: 4px; flex-wrap: wrap; }
 .day-meta-row b { color: var(--text); }
@@ -288,12 +293,18 @@ a { color: inherit; }
 
 .exercise-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
 .exercise-title-row { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.exercise-number {
+  width: 26px; height: 26px; border-radius: 7px; background: rgba(229,32,42,0.12);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-weight: 700; font-size: 12px; color: var(--red);
+}
 .exercise-check {
   width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--border);
   display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-  color: transparent; transition: all .15s ease;
+  color: transparent; transition: all .15s ease; margin-right: 6px;
 }
-.exercise-check.done { background: var(--green); border-color: var(--green); color: #06210f; }
+@media (max-width: 560px) { .exercise-check { width: 34px; height: 34px; } }
+.exercise-check.done { background: var(--navy); border-color: var(--navy-light); color: #fff; }
 .exercise-name-input {
   background: transparent; border: none; color: var(--text); font-size: 17px; font-weight: 700;
   width: 100%; padding: 2px 4px; border-radius: 6px;
