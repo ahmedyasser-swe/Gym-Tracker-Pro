@@ -4,11 +4,13 @@ import { globalStats, dayStatus } from '../utils/helpers.js'
 const HERO_IMG = '/hero-lifter-new.jpg'
 const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
 
-export default function Dashboard({ days, onNavigate, onSelectDay }) {
+export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) {
   const stats = globalStats(days)
 
   return (
     <div>
+      {firstName && <p className="dash-greeting">Welcome back, {firstName}</p>}
+
       <div className="hero" style={{ '--hero-img': `url(${HERO_IMG})`, '--hero-img-desk': `url(${HERO_IMG_DESK})` }}>
         <div>
           <div className="hero-eyebrow">Workout Program</div>

@@ -6,6 +6,7 @@ import { useState } from 'react'
  */
 export default function AuthScreen({ onSignIn, onSignUp }) {
   const [mode, setMode] = useState('signin')
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,7 +21,7 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
     setNotice('')
     setBusy(true)
     try {
-      const result = isSignIn ? await onSignIn(email, password) : await onSignUp(email, password)
+      const result = isSignIn ? await onSignIn(email, password) : await onSignUp(email, password, fullName)
       if (result?.error) {
         setError(result.error)
         return
@@ -60,6 +61,20 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
         </p>
 
         <form className="auth-form" onSubmit={submit}>
+          {!isSignIn && (
+            <label className="auth-field">
+              <span>Name</span>
+              <input
+                className="auth-input"
+                type="text"
+                autoComplete="name"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                required
+              />
+            </label>
+          )}
+
           <label className="auth-field">
             <span>Email</span>
             <input

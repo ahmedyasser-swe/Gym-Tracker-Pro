@@ -10,7 +10,7 @@ import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
 import { supabaseConfigured } from './lib/supabase.js'
-import { defaultDays, makeId } from './utils/helpers.js'
+import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 
 export default function App() {
   const { session, loading, signIn, signUp, signOut } = useAuth()
@@ -61,6 +61,7 @@ function Tracker({ session, onSignOut }) {
   }, [])
 
   const { days, setDays, replaceAll, loading, error, justSaved } = useWorkoutProgram(session, pushToast)
+  const firstName = firstNameFromSession(session)
 
   const resetToDefault = async () => {
     await replaceAll(defaultDays())
@@ -87,7 +88,7 @@ function Tracker({ session, onSignOut }) {
         ) : (
           <>
             {page === 'dashboard' && (
-              <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} />
+              <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} firstName={firstName} />
             )}
 
             {(page === 'plan') && (

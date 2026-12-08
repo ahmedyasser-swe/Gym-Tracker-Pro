@@ -60,11 +60,13 @@ export function useAuth() {
     return { error: '' }
   }, [])
 
-  const signUp = useCallback(async (email, password) => {
+  const signUp = useCallback(async (email, password, fullName) => {
     setError('')
+    const name = String(fullName || '').trim()
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: String(email || '').trim(),
       password,
+      options: { data: { full_name: name } },
     })
     if (signUpError) {
       const message = friendlyAuthError(signUpError.message)
