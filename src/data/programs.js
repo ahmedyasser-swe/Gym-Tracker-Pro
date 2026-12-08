@@ -3,14 +3,16 @@
 //
 // Two layers live here:
 //   EXERCISES - one record per movement: its name, what it trains, how to do it,
-//               and the slot an image drops into later.
+//               and the animation the details view shows.
 //   PROGRAMS  - the well-known splits, each laid out across a full week. A day
 //               only points at an exercise id and adds the sets, reps and rest
 //               for that program, so the same movement is described once.
 //
-// `image` is null for every exercise today. The details view renders a
-// placeholder while it is null and an <img> as soon as a real file is set, so
-// phase two only has to fill in the field (for example '/exercises/back-squat.jpg').
+// `image` is filled in by resolveExercise from the Open Exercises Dataset (see
+// exerciseMedia.js): an animated WebP of the movement. The details view falls
+// back to a placeholder when a movement has no record there.
+
+import { EXERCISE_MEDIA, exerciseMediaUrl } from './exerciseMedia.js'
 
 export const EXERCISES = {
   'back-squat': {
@@ -975,7 +977,16 @@ export const PROGRAMS = [
 export function resolveExercise(row) {
   const base = EXERCISES[row.id]
   if (!base) return null
-  return { ...base, id: row.id, sets: row.sets, reps: row.reps, rest: row.rest }
+  const media = EXERCISE_MEDIA[row.id] || null
+  return {
+    ...base,
+    id: row.id,
+    image: exerciseMediaUrl(row.id),
+    mediaName: media ? media.name : null,
+    sets: row.sets,
+    reps: row.reps,
+    rest: row.rest,
+  }
 }
 
 /** One day of a program, with every exercise resolved and empty rows filtered out. */

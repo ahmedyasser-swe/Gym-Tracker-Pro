@@ -1,14 +1,20 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 /**
- * The details sheet for one exercise: the movement picture, a short explanation
- * of how to do it, and the sets and reps this program asks for.
+ * The details sheet for one exercise: the movement animation, the sets and reps
+ * this program asks for, a short explanation of how to do it, and a cue.
  *
- * The picture is a placeholder until phase two lands. When an exercise record
- * carries an `image` path the same box renders the photo instead, so nothing
- * else on this screen has to change.
+ * The animation is an animated WebP from the Open Exercises Dataset (see
+ * data/exerciseMedia.js). If the file cannot load, or a movement has no record
+ * in that dataset, the same box shows a placeholder instead of an empty frame.
  */
 export default function ExerciseDetails({ exercise, programName, dayTitle, onClose }) {
+  const [imageFailed, setImageFailed] = useState(false)
+
+  useEffect(() => {
+    setImageFailed(false)
+  }, [exercise?.id])
+
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.key === 'Escape') onClose()
@@ -24,6 +30,15 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
 
   if (!exercise) return null
 
+  const showImage = Boolean(exercise.image) && !imageFailed
+  // "Barbell Bench Press" is the same movement as "Bench Press", so the note only
+  // appears when the dataset is showing something genuinely named differently.
+  const normalise = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const shownAs =
+    exercise.mediaName && !normalise(exercise.mediaName).includes(normalise(exercise.name))
+      ? exercise.mediaName
+      : null
+
   return (
     <div className="modal-overlay ex-detail-overlay" onClick={onClose}>
       <div
@@ -37,9 +52,16 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
           <i className="bi bi-x-lg"></i>
         </button>
 
-        {exercise.image ? (
+        {showImage ? (
           <figure className="ex-figure">
-            <img src={exercise.image} alt={exercise.imageAlt || exercise.name} loading="lazy" />
+            <div className="ex-figure-frame">
+              <img
+                src={exercise.image}
+                alt={exercise.imageAlt || `Animation of ${exercise.name}`}
+                onError={() => setImageFailed(true)}
+              />
+            </div>
+            {shownAs && <figcaption className="ex-figure-caption">Shown as {shownAs}</figcaption>}
           </figure>
         ) : (
           <div className="ex-figure ex-figure-empty" data-slot="exercise-image">
@@ -48,7 +70,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
             </div>
             <div className="ex-figure-text">
               <span className="ex-figure-name">{exercise.name}</span>
-              <span className="ex-figure-note">Movement photo coming soon</span>
+              <span className="ex-figure-note">No animation for this one yet</span>
             </div>
           </div>
         )}

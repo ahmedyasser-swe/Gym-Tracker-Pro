@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
+import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
 
 export default function SettingsView({ days, replaceAll, loadLatest, resetToDefault, onToast, userEmail, onSignOut }) {
   const { t, lang, setLang } = useT()
@@ -193,6 +194,20 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
             <i className="bi bi-arrow-counterclockwise"></i> {t('settings.reset')}
           </button>
         </div>
+      </div>
+
+      <div className="settings-credit">
+        <i className="bi bi-info-circle" aria-hidden="true"></i>
+        <p>
+          <b>{MEDIA_CREDIT.title}.</b> {MEDIA_CREDIT.text}{' '}
+          <a href={MEDIA_CREDIT.datasetUrl} target="_blank" rel="noreferrer noopener">
+            Open Exercises Dataset
+          </a>
+          <span className="settings-credit-sep">·</span>
+          <a href={MEDIA_CREDIT.licenceUrl} target="_blank" rel="noreferrer noopener">
+            CC BY 4.0
+          </a>
+        </p>
       </div>
 
       {confirmSignOut && (
