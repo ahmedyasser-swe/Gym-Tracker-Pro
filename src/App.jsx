@@ -60,7 +60,7 @@ function Tracker({ session, onSignOut }) {
     setTimeout(() => setToasts((current) => current.filter((item) => item.id !== id)), 2400)
   }, [])
 
-  const { days, setDays, replaceAll, loading, error, justSaved } = useWorkoutProgram(session, pushToast)
+  const { days, setDays, replaceAll, loadLatest, loading, error, justSaved } = useWorkoutProgram(session, pushToast)
   const firstName = firstNameFromSession(session)
 
   const resetToDefault = async () => {
@@ -109,6 +109,7 @@ function Tracker({ session, onSignOut }) {
               <SettingsView
                 days={days}
                 replaceAll={replaceAll}
+                loadLatest={loadLatest}
                 resetToDefault={resetToDefault}
                 onToast={pushToast}
                 userEmail={session?.user?.email || ''}

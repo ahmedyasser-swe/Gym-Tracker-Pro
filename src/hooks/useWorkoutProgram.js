@@ -127,6 +127,16 @@ export function useWorkoutProgram(session, onToast) {
     [userId]
   )
 
+  /** Read the account fresh, for export. Returns null when it cannot be reached. */
+  const loadLatest = useCallback(async () => {
+    if (!userId) return null
+    try {
+      return await fetchProgram(userId)
+    } catch {
+      return null
+    }
+  }, [userId])
+
   /** Import and reset: replace everything in the account with this program. */
   const replaceAll = useCallback(
     async (nextDays) => {
@@ -140,5 +150,5 @@ export function useWorkoutProgram(session, onToast) {
     [userId]
   )
 
-  return { days, setDays, replaceAll, loading, error, setError, justSaved }
+  return { days, setDays, replaceAll, loadLatest, loading, error, setError, justSaved }
 }

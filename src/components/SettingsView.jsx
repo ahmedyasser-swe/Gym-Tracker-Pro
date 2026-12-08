@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
 
-export default function SettingsView({ days, replaceAll, resetToDefault, onToast, userEmail, onSignOut }) {
+export default function SettingsView({ days, replaceAll, loadLatest, resetToDefault, onToast, userEmail, onSignOut }) {
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
@@ -10,8 +10,16 @@ export default function SettingsView({ days, replaceAll, resetToDefault, onToast
   const [importNotice, setImportNotice] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const exportData = () => {
-    const payload = { days, exportedAt: new Date().toISOString() }
+  const exportData = async () => {
+    setBusy(true)
+    let fromAccount = null
+    try {
+      fromAccount = (await loadLatest?.()) || null
+    } finally {
+      setBusy(false)
+    }
+
+    const payload = { days: fromAccount || days, exportedAt: new Date().toISOString() }
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -19,7 +27,12 @@ export default function SettingsView({ days, replaceAll, resetToDefault, onToast
     a.download = `iron-track-backup-${Date.now()}.json`
     a.click()
     URL.revokeObjectURL(url)
-    onToast('Workout exported')
+
+    if (fromAccount) {
+      onToast('Workout exported from your account')
+    } else {
+      onToast('Account could not be reached, so the copy on this screen was exported', 'error')
+    }
   }
 
   const triggerImport = () => fileInputRef.current?.click()
@@ -113,7 +126,7 @@ export default function SettingsView({ days, replaceAll, resetToDefault, onToast
             <h4>Export Workout</h4>
             <p>Download your full program — days, exercises, and sets — as a JSON file.</p>
           </div>
-          <button className="btn btn-outline" onClick={exportData}>
+          <button className="btn btn-outline" onClick={exportData} disabled={busy}>
             <i className="bi bi-download"></i> Export
           </button>
         </div>
