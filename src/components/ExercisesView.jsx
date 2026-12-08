@@ -8,6 +8,7 @@ export default function ExercisesView({ days, onNavigate, setActiveDayId }) {
     const q = query.trim().toLowerCase()
     const rows = []
     days.forEach((day) => {
+      if (day.isRest) return
       day.exercises.forEach((ex) => {
         if (q && !ex.name.toLowerCase().includes(q) && !ex.description.toLowerCase().includes(q)) return
         if (filter === 'completed' && !ex.completed) return

@@ -8,6 +8,7 @@ export function defaultDays() {
     name: `Day ${i + 1}`,
     description: '',
     status: 'not-started', // not-started | in-progress | completed
+    isRest: false,
     exercises: []
   }))
 }
@@ -33,7 +34,10 @@ export function newSet(index) {
 }
 
 // A day's status comes from its exercises, not from the stored `status` field.
+// A day marked as rest has its own status: it is not unfinished and it is not
+// scored against the training days.
 export function dayStatus(day) {
+  if (day.isRest) return 'rest'
   const exercises = day.exercises || []
   const done = exercises.filter((ex) => ex.completed).length
   if (done === 0) return 'not-started'
@@ -51,12 +55,13 @@ export function dayStats(day) {
 
 export function globalStats(days) {
   const totalDays = days.length
+  const trainingDays = days.filter((day) => !day.isRest)
   let totalExercises = 0
   let totalSets = 0
   let totalWeightEntries = 0
   let completedDays = 0
 
-  days.forEach((day) => {
+  trainingDays.forEach((day) => {
     const s = dayStats(day)
     totalExercises += s.totalExercises
     totalSets += s.totalSets
@@ -70,9 +75,19 @@ export function globalStats(days) {
     })
   })
 
-  const workoutCompletion = totalDays === 0 ? 0 : Math.round((completedDays / totalDays) * 100)
+  // Rest days are not training days, so they never count as an unfinished day.
+  const workoutCompletion = trainingDays.length === 0 ? 0 : Math.round((completedDays / trainingDays.length) * 100)
 
-  return { totalDays, totalExercises, totalSets, totalWeightEntries, completedDays, workoutCompletion }
+  return {
+    totalDays,
+    trainingDays: trainingDays.length,
+    restDays: totalDays - trainingDays.length,
+    totalExercises,
+    totalSets,
+    totalWeightEntries,
+    completedDays,
+    workoutCompletion,
+  }
 }
 
 const DAY_STATUSES = ['not-started', 'in-progress', 'completed']
@@ -137,6 +152,7 @@ export function normaliseWorkoutData(raw) {
       name: asText(rawDay.name, `Day ${dayIndex + 1}`),
       description: asText(rawDay.description),
       status: DAY_STATUSES.includes(rawDay.status) ? rawDay.status : 'not-started',
+      isRest: rawDay.isRest === true,
       exercises: [],
     }
     if (typeof rawDay.name !== 'string' || !rawDay.name.trim()) {

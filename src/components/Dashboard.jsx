@@ -44,7 +44,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay }) {
             >
               <span className="dot"></span>
               {day.name}
-              <span style={{ opacity: 0.6, fontWeight: 500 }}>· {s.totalExercises}ex</span>
+              <span style={{ opacity: 0.6, fontWeight: 500 }}>· {day.isRest ? 'Rest' : `${s.totalExercises}ex`}</span>
             </button>
           )
         })}

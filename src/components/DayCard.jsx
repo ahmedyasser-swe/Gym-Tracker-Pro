@@ -2,10 +2,13 @@ import { useState } from 'react'
 import ExerciseCard from './ExerciseCard.jsx'
 import { newExercise, dayStats, dayStatus } from '../utils/helpers.js'
 
+const REST_IMG = 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1200&q=60'
+
 const STATUS_LABELS = {
   'not-started': 'Not Started',
   'in-progress': 'In Progress',
   'completed': 'Completed',
+  rest: 'Rest',
 }
 
 export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
@@ -48,17 +51,38 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
             onChange={(e) => updateDay({ description: e.target.value })}
             aria-label="Day description"
           />
-          <div className="day-meta-row">
-            <span><b>{stats.totalExercises}</b> exercises</span>
-            <span><b>{stats.totalSets}</b> sets</span>
-            <span><b>{stats.completion}%</b> complete</span>
-          </div>
-          <div className="progress-bar-track" style={{ maxWidth: 320, marginTop: 6 }}>
-            <div className="progress-bar-fill" style={{ width: `${stats.completion}%` }} />
-          </div>
+          {day.isRest ? (
+            <div className="day-meta-row">
+              <span><b>Rest day</b> - no training logged, recovery only</span>
+            </div>
+          ) : (
+            <>
+              <div className="day-meta-row">
+                <span><b>{stats.totalExercises}</b> exercises</span>
+                <span><b>{stats.totalSets}</b> sets</span>
+                <span><b>{stats.completion}%</b> complete</span>
+              </div>
+              <div className="progress-bar-track" style={{ maxWidth: 320, marginTop: 6 }}>
+                <div className="progress-bar-fill" style={{ width: `${stats.completion}%` }} />
+              </div>
+            </>
+          )}
         </div>
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <button
+            className={`btn btn-sm ${day.isRest ? 'btn-rest-on' : 'btn-ghost'}`}
+            onClick={() => {
+              const next = !day.isRest
+              updateDay({ isRest: next })
+              onToast(next ? 'Day marked as rest' : 'Rest day removed')
+            }}
+            aria-pressed={day.isRest}
+            title={day.isRest ? 'Turn rest day off' : 'Mark this day as a rest day'}
+          >
+            <i className={`bi ${day.isRest ? 'bi-moon-stars-fill' : 'bi-moon-stars'}`}></i>
+            {day.isRest ? 'Rest Day: On' : 'Mark as Rest Day'}
+          </button>
           <span className={`status-select status-${dayStatus(day)}`} aria-label="Workout status">{STATUS_LABELS[dayStatus(day)]}</span>
           {confirmDeleteDay ? (
             <>
@@ -73,7 +97,23 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
         </div>
       </div>
 
-      {day.exercises.length === 0 ? (
+      {day.isRest ? (
+        <div className="rest-card" style={{ '--rest-img': `url(${REST_IMG})` }}>
+          <div className="rest-head">
+            <i className="bi bi-moon-stars-fill"></i>
+            <div>
+              <div className="rest-eyebrow">Recovery</div>
+              <h4>Rest Day</h4>
+            </div>
+          </div>
+          <ul className="rest-list">
+            <li><i className="bi bi-moon"></i><span><b>Sleep</b> 7 to 9 hours - that is when muscle is rebuilt</span></li>
+            <li><i className="bi bi-droplet-half"></i><span><b>Water</b> sip through the day, not all at once</span></li>
+            <li><i className="bi bi-egg-fried"></i><span><b>Protein</b> keep it high today - repair happens now, not in the gym</span></li>
+            <li><i className="bi bi-person-walking"></i><span><b>Light movement</b> a 20 to 30 minute walk, then 5 to 10 minutes of stretching</span></li>
+          </ul>
+        </div>
+      ) : day.exercises.length === 0 ? (
         <div className="empty-state">
           <i className="bi bi-clipboard-x"></i>
           <h4>No Exercises Yet</h4>
