@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { defaultDays } from '../utils/helpers.js'
 import { fetchProgram, replaceProgram, syncProgram, withFreshIds } from '../lib/workoutRepo.js'
+import { useT } from '../i18n/index.jsx'
 
 const LOCAL_DAYS_KEY = 'iron-track:days'
 
@@ -52,6 +53,7 @@ function writeCache(userId, days) {
  * shows. A copy is kept on the device so an offline load still shows something.
  */
 export function useWorkoutProgram(session, onToast) {
+  const { t } = useT()
   const userId = session?.user?.id || null
   const [days, setDaysState] = useState([])
   const [loading, setLoading] = useState(true)
@@ -61,6 +63,8 @@ export function useWorkoutProgram(session, onToast) {
   const queueRef = useRef(Promise.resolve())
   const toastRef = useRef(onToast)
   toastRef.current = onToast
+  const tRef = useRef(t)
+  tRef.current = t
 
   useEffect(() => {
     if (!userId) return undefined
@@ -77,7 +81,7 @@ export function useWorkoutProgram(session, onToast) {
           if (local) {
             program = await replaceProgram(withFreshIds(local), userId)
             clearLocalProgram()
-            toastRef.current?.('Your saved workout was uploaded to your account')
+            toastRef.current?.(tRef.current('load.migrated'))
           } else {
             program = await replaceProgram(withFreshIds(defaultDays()), userId)
           }
@@ -93,9 +97,9 @@ export function useWorkoutProgram(session, onToast) {
         if (cached) {
           savedRef.current = cached
           setDaysState(cached)
-          setError('Could not reach your account, so this is the copy saved on this device. Changes will not save until you are back online.')
+          setError(tRef.current('load.offline'))
         } else {
-          setError(`Could not load your workout. ${loadError.message}`)
+          setError(tRef.current('load.failed', { message: loadError.message }))
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -120,7 +124,7 @@ export function useWorkoutProgram(session, onToast) {
           setJustSaved(true)
           window.setTimeout(() => setJustSaved(false), 1600)
         } catch (saveError) {
-          setError(`Could not save that change to your account: ${saveError.message}. It will be retried on your next change.`)
+          setError(tRef.current('save.failed', { message: saveError.message }))
         }
       })
     },

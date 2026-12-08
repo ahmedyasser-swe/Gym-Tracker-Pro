@@ -14,8 +14,12 @@ export function makeId(_prefix) {
 
 // The first name the person typed at sign-up, taken as the first word of the
 // name they gave us. Falls back to the start of their email if there is no name.
-export function firstNameFromSession(session) {
+export function firstNameFromSession(session, lang = 'en') {
   const metadata = session?.user?.user_metadata || {}
+  // The Arabic name is optional and typed by the user, never transliterated.
+  // It is only used while the app is in Arabic.
+  const arabic = typeof metadata.arabic_name === 'string' ? metadata.arabic_name.trim() : ''
+  if (lang === 'ar' && arabic) return arabic.split(/\s+/)[0]
   const typed = typeof metadata.full_name === 'string' ? metadata.full_name.trim() : ''
   const email = typeof session?.user?.email === 'string' ? session.user.email : ''
   const source = typed || email.split('@')[0]

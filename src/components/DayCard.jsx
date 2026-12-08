@@ -1,18 +1,30 @@
 import { useState } from 'react'
 import ExerciseCard from './ExerciseCard.jsx'
 import { newExercise, dayStats, dayStatus } from '../utils/helpers.js'
+import { useT } from '../i18n/index.jsx'
 
 const REST_IMG = '/rest-bg-desktop.jpg'
 const REST_IMG_PHONE = '/rest-bg-phone.jpg'
 
-const STATUS_LABELS = {
-  'not-started': 'Not Started',
-  'in-progress': 'In Progress',
-  'completed': 'Completed',
-  rest: 'Rest',
+const STATUS_KEYS = {
+  'not-started': 'day.statusNotStarted',
+  'in-progress': 'day.statusInProgress',
+  'completed': 'day.statusCompleted',
+  rest: 'day.statusRest',
 }
 
+const REST_TIPS = [
+  { icon: 'bi-moon', titleKey: 'day.restSleepTitle', bodyKey: 'day.restSleep' },
+  { icon: 'bi-droplet-half', titleKey: 'day.restWaterTitle', bodyKey: 'day.restWater' },
+  { icon: 'bi-egg-fried', titleKey: 'day.restProteinTitle', bodyKey: 'day.restProtein' },
+  { icon: 'bi-cup-hot', titleKey: 'day.restMealTitle', bodyKey: 'day.restMeal' },
+  { icon: 'bi-arrows-expand', titleKey: 'day.restMobilityTitle', bodyKey: 'day.restMobility' },
+  { icon: 'bi-person-walking', titleKey: 'day.restLightTitle', bodyKey: 'day.restLight' },
+  { icon: 'bi-brightness-high', titleKey: 'day.restDaylightTitle', bodyKey: 'day.restDaylight' },
+]
+
 export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
+  const { t } = useT()
   const [confirmDeleteDay, setConfirmDeleteDay] = useState(false)
   const [focusExerciseId, setFocusExerciseId] = useState(null)
   const stats = dayStats(day)
@@ -24,7 +36,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
     const exercise = newExercise()
     updateDay({ exercises: [...day.exercises, exercise] })
     setFocusExerciseId(exercise.id)
-    onToast('Exercise added successfully')
+    onToast(t('day.exerciseAdded'))
   }
 
   const updateExercise = (id, updated) => {
@@ -43,26 +55,26 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
             className="day-name-input"
             value={day.name}
             onChange={(e) => updateDay({ name: e.target.value })}
-            aria-label="Day name"
+            aria-label={t('day.nameAria')}
           />
           <textarea
             className="day-desc-input"
             rows={1}
-            placeholder="Description for this day..."
+            placeholder={t('day.descPlaceholder')}
             value={day.description}
             onChange={(e) => updateDay({ description: e.target.value })}
-            aria-label="Day description"
+            aria-label={t('day.nameAria')}
           />
           {day.isRest ? (
             <div className="day-meta-row">
-              <span><b>Rest day</b> - no training logged, recovery only</span>
+              <span><b>{t('day.restDay')}</b> - {t('day.restMeta')}</span>
             </div>
           ) : (
             <>
               <div className="day-meta-row">
-                <span><b>{stats.totalExercises}</b> exercises</span>
-                <span><b>{stats.totalSets}</b> sets</span>
-                <span><b>{stats.completion}%</b> complete</span>
+                <span><b>{stats.totalExercises}</b> {t('day.exercisesCount', { count: '' }).trim()}</span>
+                <span><b>{stats.totalSets}</b> {t('day.setsCount', { count: '' }).trim()}</span>
+                <span><b>{stats.completion}%</b> {t('day.completePct', { value: '' }).trim()}</span>
               </div>
               <div className="progress-bar-track" style={{ maxWidth: 320, marginTop: 6 }}>
                 <div className="progress-bar-fill" style={{ width: `${stats.completion}%` }} />
@@ -83,23 +95,23 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
               onClick={() => {
                 const next = !day.isRest
                 updateDay({ isRest: next })
-                onToast(next ? 'Day marked as rest' : 'Rest day removed')
+                onToast(next ? t('day.markedRest') : t('day.restRemoved'))
               }}
-              title={day.isRest ? 'Turn rest day off' : 'Mark this day as a rest day'}
+              title={day.isRest ? t('day.unmarkRest') : t('day.markRest')}
             >
               <span className="rest-switch-track"><span className="rest-switch-knob" /></span>
               <i className={`bi ${day.isRest ? 'bi-moon-stars-fill' : 'bi-moon-stars'}`}></i>
-              <span className="rest-switch-label">Rest Day</span>
+              <span className="rest-switch-label">{t('day.restDay')}</span>
             </button>
           )}
-          <span className={`status-select status-${dayStatus(day)}`} aria-label="Workout status">{STATUS_LABELS[dayStatus(day)]}</span>
+          <span className={`status-select status-${dayStatus(day)}`} aria-label={t('day.workoutStatus')}>{t(STATUS_KEYS[dayStatus(day)])}</span>
           {confirmDeleteDay ? (
             <>
-              <button className="btn btn-sm btn-danger" onClick={() => { onDeleteDay(); onToast('Day deleted') }}>Confirm delete</button>
-              <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDeleteDay(false)}>Cancel</button>
+              <button className="btn btn-sm btn-danger" onClick={() => { onDeleteDay(); onToast(t('day.deleted')) }}>{t('day.confirmDelete')}</button>
+              <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDeleteDay(false)}>{t('day.cancel')}</button>
             </>
           ) : (
-            <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDeleteDay(true)} title="Delete day">
+            <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDeleteDay(true)} title={t('day.deleteDay')}>
               <i className="bi bi-trash3"></i>
             </button>
           )}
@@ -109,27 +121,26 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
       {day.isRest ? (
         <div className="rest-card" style={{ '--rest-img': `url(${REST_IMG})`, '--rest-img-phone': `url(${REST_IMG_PHONE})` }}>
           <div className="rest-banner">
-            <div className="rest-eyebrow">Recovery</div>
-            <h4>Rest Day</h4>
-            <p className="rest-lead">You earned this one. Muscle is built on the days you rest.</p>
+            <div className="rest-eyebrow">{t('day.recovery')}</div>
+            <h4>{t('day.restDay')}</h4>
+            <p className="rest-lead">{t('day.restLead')}</p>
           </div>
           <ul className="rest-list">
-            <li><i className="bi bi-moon"></i><span><b>Sleep</b> 7 to 9 hours. Most repair happens in deep sleep.</span></li>
-            <li><i className="bi bi-droplet-half"></i><span><b>Water</b> sip through the day, not all at once.</span></li>
-            <li><i className="bi bi-egg-fried"></i><span><b>Protein</b> keep it high today. This is when muscle is rebuilt.</span></li>
-            <li><i className="bi bi-cup-hot"></i><span><b>A real meal</b> carbs and vegetables too, to refill what training used.</span></li>
-            <li><i className="bi bi-arrows-expand"></i><span><b>Mobility</b> 5 to 10 minutes on whatever feels tight: hips, shoulders, calves.</span></li>
-            <li><i className="bi bi-person-walking"></i><span><b>Light movement</b> a 20 to 30 minute walk keeps blood moving without adding load.</span></li>
-            <li><i className="bi bi-brightness-high"></i><span><b>Daylight</b> 10 to 15 minutes outside helps you sleep tonight.</span></li>
+            {REST_TIPS.map((tip) => (
+              <li key={tip.icon}>
+                <i className={`bi ${tip.icon}`}></i>
+                <span><b>{t(tip.titleKey)}</b> {t(tip.bodyKey)}</span>
+              </li>
+            ))}
           </ul>
         </div>
       ) : day.exercises.length === 0 ? (
         <div className="empty-state">
           <i className="bi bi-clipboard-x"></i>
-          <h4>No Exercises Yet</h4>
-          <p>Build your workout by adding your first exercise.</p>
+          <h4>{t('day.emptyExercisesTitle')}</h4>
+          <p>{t('day.emptyExercisesBody')}</p>
           <button className="btn btn-primary" style={{ marginTop: 14 }} onClick={addExercise}>
-            <i className="bi bi-plus-lg"></i> Add Exercise
+            <i className="bi bi-plus-lg"></i> {t('day.addExercise')}
           </button>
         </div>
       ) : (
@@ -146,7 +157,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
             />
           ))}
           <button className="btn btn-outline" onClick={addExercise}>
-            <i className="bi bi-plus-lg"></i> Add Exercise
+            <i className="bi bi-plus-lg"></i> {t('day.addExercise')}
           </button>
         </>
       )}
