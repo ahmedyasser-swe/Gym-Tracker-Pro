@@ -1,5 +1,5 @@
 import StatsCard from './StatsCard.jsx'
-import { globalStats, dayStats } from '../utils/helpers.js'
+import { globalStats, dayStats, dayStatus } from '../utils/helpers.js'
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1600&q=70'
 
@@ -23,7 +23,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay }) {
         <StatsCard icon="bi-calendar3" value={stats.totalDays} label="Total Days" />
         <StatsCard icon="bi-list-check" value={stats.totalExercises} label="Total Exercises" />
         <StatsCard icon="bi-stack" value={stats.totalSets} label="Total Sets" />
-        <StatsCard icon="bi-graph-up-arrow" value={`${stats.workoutCompletion}%`} label="Workout Completion" />
+        <StatsCard icon="bi-graph-up-arrow" value={`${stats.workoutCompletion}%`} label="Workout Completion" positive />
       </div>
 
       <div className="section-head">
@@ -39,7 +39,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay }) {
           return (
             <button
               key={day.id}
-              className={`day-pill status-${day.status}`}
+              className={`day-pill status-${dayStatus(day)}`}
               onClick={() => { onSelectDay(day.id); onNavigate('plan') }}
             >
               <span className="dot"></span>
