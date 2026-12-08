@@ -4,7 +4,7 @@ import { makeId, dayStatus } from '../utils/helpers.js'
 import { useT } from '../i18n/index.jsx'
 
 export default function PlanView({ days, setDays, activeDayId, setActiveDayId, onToast }) {
-  const { t } = useT()
+  const { t, dayLabel } = useT()
 
   useEffect(() => {
     if (!activeDayId && days.length > 0) setActiveDayId(days[0].id)
@@ -62,7 +62,7 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
             onClick={() => setActiveDayId(day.id)}
           >
             <span className="dot"></span>
-            {day.name}
+            {dayLabel(day.name)}
           </button>
         ))}
         <button className="day-pill day-pill-add" onClick={addDay}>

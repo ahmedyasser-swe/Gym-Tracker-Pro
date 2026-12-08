@@ -19,7 +19,16 @@ function readSaved() {
   }
 }
 
-const LanguageContext = createContext({ lang: 'en', dir: 'ltr', setLang: () => {}, t: (key) => key })
+// The seven default days are stored as "Day 1" ... "Day 7". Their names are
+// user data, so they are never rewritten in the database; only the way they are
+// read is translated, and anything the user typed comes back untouched.
+function dayLabel(name, lang) {
+  if (lang !== 'ar' || typeof name !== 'string') return name
+  const match = /^\s*day\s*(\d+)\s*$/i.exec(name)
+  return match ? `يوم ${match[1]}` : name
+}
+
+const LanguageContext = createContext({ lang: 'en', dir: 'ltr', setLang: () => {}, t: (key) => key, dayLabel: (name) => name })
 
 export function LanguageProvider({ children }) {
   const [lang, setLang] = useState(readSaved)
@@ -39,6 +48,7 @@ export function LanguageProvider({ children }) {
     lang,
     dir,
     setLang,
+    dayLabel: (name) => dayLabel(name, lang),
     // Falls back to English, then to the key itself, so a gap shows up as a
     // readable English word rather than a blank space.
     t: (key, vars) => {

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { useT } from '../i18n/index.jsx'
 
 export default function ExercisesView({ days, onNavigate, setActiveDayId }) {
-  const { t } = useT()
+  const { t, dayLabel } = useT()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all') // all | completed | pending
 
@@ -73,7 +73,7 @@ export default function ExercisesView({ days, onNavigate, setActiveDayId }) {
                   {ex.name || t('exercises.untitled')}
                 </div>
                 <div style={{ color: 'var(--text-dim)', fontSize: 13 }}>
-                  {day.name} · {t('exercises.setsCount', { count: ex.sets.length })}
+                  {dayLabel(day.name)} · {t('exercises.setsCount', { count: ex.sets.length })}
                 </div>
               </div>
               <i className="bi bi-chevron-right chevron" style={{ color: 'var(--text-dim)' }}></i>

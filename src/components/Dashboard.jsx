@@ -6,7 +6,7 @@ const HERO_IMG = '/hero-lifter-new.jpg'
 const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
 
 export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) {
-  const { t } = useT()
+  const { t, dayLabel } = useT()
   const stats = globalStats(days)
 
   return (
@@ -50,7 +50,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) 
             className={`day-pill status-${dayStatus(day)}`}
             onClick={() => { onSelectDay(day.id); onNavigate('plan') }}
           >
-            {day.name}
+            {dayLabel(day.name)}
             {day.isRest && <span style={{ opacity: 0.6, fontWeight: 500 }}>{t('dashboard.restSuffix')}</span>}
           </button>
         ))}

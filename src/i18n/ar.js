@@ -8,7 +8,7 @@ const ar = {
 
   'dashboard.greeting': 'أهلاً',
   'dashboard.heroEyebrow': 'برنامج التمرين',
-  'dashboard.heroTitleTop': 'ابنِ',
+  'dashboard.heroTitleTop': 'اصنع',
   'dashboard.heroTitleAccent': 'نسختك الأقوى',
   'dashboard.heroCopy': 'خطّط لتمارينك. سجّل كل مجموعة. احفظ كل كيلوغرام.',
   'dashboard.start': 'ابدأ التمرين',
