@@ -175,7 +175,7 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
 
       {confirmSignOut && (
         <Modal
-          title="Sign out?"
+          title="Do you want to sign out?"
           message="Your program stays saved in your account, and you can sign back in any time."
           confirmLabel="Sign out"
           danger={false}
