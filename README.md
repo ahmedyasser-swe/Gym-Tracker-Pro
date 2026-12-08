@@ -8,7 +8,7 @@ Created by **Ahmed Yasser**.
 - Rename/delete/edit days, add unlimited exercises per day
 - Exercises are numbered inside each day; the numbers follow the list, so they renumber when one is deleted
 - A new exercise starts with an empty name field and the cursor already in it
-- Per-exercise sets with weight (KG, decimals supported), reps, and notes
+- Per-exercise sets with weight (KG, decimals supported) and reps
 - Tick an exercise from the checkbox at the right of its title row
 - A day's status (Not Started / In Progress / Completed) is worked out from how many of its exercises are ticked, so there is no status to set by hand
 - Auto-save to LocalStorage — no save button, "Changes saved automatically" badge
