@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import DayCard from './DayCard.jsx'
-import { makeId } from '../utils/helpers.js'
+import { makeId, dayStatus } from '../utils/helpers.js'
 
 export default function PlanView({ days, setDays, activeDayId, setActiveDayId, onToast }) {
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
         {days.map((day) => (
           <button
             key={day.id}
-            className={`day-pill status-${day.status} ${day.id === activeDayId ? 'active' : ''}`}
+            className={`day-pill status-${dayStatus(day)} ${day.id === activeDayId ? 'active' : ''}`}
             onClick={() => setActiveDayId(day.id)}
           >
             <span className="dot"></span>
