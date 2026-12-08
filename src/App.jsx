@@ -11,7 +11,7 @@ import { defaultDays, makeId } from './utils/helpers.js'
 export default function App() {
   const [days, setDays, justSaved] = useLocalStorage('iron-track:days', defaultDays())
   const [page, setPage] = useState('dashboard')
-  const [activeDayId, setActiveDayId] = useState(null)
+  const [activeDayId, setActiveDayId] = useLocalStorage('iron-track:active-day', null)
   const [toasts, setToasts] = useState([])
 
   const pushToast = useCallback((message, type = 'success') => {
@@ -32,7 +32,7 @@ export default function App() {
 
       <main className="main-content">
         {page === 'dashboard' && (
-          <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} />
+          <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} activeDayId={activeDayId} />
         )}
 
         {(page === 'plan') && (

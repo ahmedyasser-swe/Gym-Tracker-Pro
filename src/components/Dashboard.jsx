@@ -4,8 +4,10 @@ import { globalStats, dayStats, dayStatus } from '../utils/helpers.js'
 const HERO_IMG = '/hero-lifter-new.jpg'
 const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
 
-export default function Dashboard({ days, onNavigate, onSelectDay }) {
+export default function Dashboard({ days, onNavigate, onSelectDay, activeDayId }) {
   const stats = globalStats(days)
+  // The day he is on: the day he last picked, or the first day before he picks one.
+  const currentDayId = days.some((d) => d.id === activeDayId) ? activeDayId : days[0]?.id
 
   return (
     <div>
@@ -40,12 +42,13 @@ export default function Dashboard({ days, onNavigate, onSelectDay }) {
           return (
             <button
               key={day.id}
-              className={`day-pill status-${dayStatus(day)}`}
+              className={`day-pill status-${dayStatus(day)}${day.id === currentDayId ? ' is-today' : ''}`}
               onClick={() => { onSelectDay(day.id); onNavigate('plan') }}
             >
               <span className="dot"></span>
               {day.name}
               <span style={{ opacity: 0.6, fontWeight: 500 }}>· {day.isRest ? 'Rest' : `${s.totalExercises}ex`}</span>
+              {day.id === currentDayId && <span className="today-tag">Today</span>}
             </button>
           )
         })}
