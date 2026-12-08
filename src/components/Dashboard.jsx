@@ -27,7 +27,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName, on
             <button className="btn btn-primary" onClick={() => onNavigate('plan')}>
               <i className="bi bi-play-fill"></i> {t('dashboard.start')}
             </button>
-            <button className="btn btn-outline hero-programs" onClick={() => onOpenPrograms && onOpenPrograms()}>
+            <button className="btn hero-programs" onClick={() => onOpenPrograms && onOpenPrograms()}>
               <i className="bi bi-briefcase"></i> {t('dashboard.programs')}
             </button>
           </div>
