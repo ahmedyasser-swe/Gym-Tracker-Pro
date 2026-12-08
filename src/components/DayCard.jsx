@@ -2,7 +2,8 @@ import { useState } from 'react'
 import ExerciseCard from './ExerciseCard.jsx'
 import { newExercise, dayStats, dayStatus } from '../utils/helpers.js'
 
-const REST_IMG = 'https://images.pexels.com/photos/13514567/pexels-photo-13514567.jpeg?auto=compress&cs=tinysrgb&w=1400'
+const REST_IMG = '/rest-bg-desktop.jpg'
+const REST_IMG_PHONE = '/rest-bg-phone.jpg'
 
 const STATUS_LABELS = {
   'not-started': 'Not Started',
@@ -101,7 +102,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
       </div>
 
       {day.isRest ? (
-        <div className="rest-card" style={{ '--rest-img': `url(${REST_IMG})` }}>
+        <div className="rest-card" style={{ '--rest-img': `url(${REST_IMG})`, '--rest-img-phone': `url(${REST_IMG_PHONE})` }}>
           <div className="rest-banner">
             <div className="rest-eyebrow">Recovery</div>
             <h4>Rest Day</h4>
