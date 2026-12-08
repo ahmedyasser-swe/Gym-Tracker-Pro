@@ -2,7 +2,7 @@ import { useState } from 'react'
 import ExerciseCard from './ExerciseCard.jsx'
 import { newExercise, dayStats, dayStatus } from '../utils/helpers.js'
 
-const REST_IMG = 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1200&q=60'
+const REST_IMG = 'https://images.pexels.com/photos/13514567/pexels-photo-13514567.jpeg?auto=compress&cs=tinysrgb&w=1400'
 
 const STATUS_LABELS = {
   'not-started': 'Not Started',
@@ -71,17 +71,20 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <button
-            className={`btn btn-sm ${day.isRest ? 'btn-rest-on' : 'btn-ghost'}`}
+            type="button"
+            role="switch"
+            aria-checked={day.isRest}
+            className={`rest-switch ${day.isRest ? 'is-on' : 'is-off'}`}
             onClick={() => {
               const next = !day.isRest
               updateDay({ isRest: next })
               onToast(next ? 'Day marked as rest' : 'Rest day removed')
             }}
-            aria-pressed={day.isRest}
             title={day.isRest ? 'Turn rest day off' : 'Mark this day as a rest day'}
           >
+            <span className="rest-switch-track"><span className="rest-switch-knob" /></span>
             <i className={`bi ${day.isRest ? 'bi-moon-stars-fill' : 'bi-moon-stars'}`}></i>
-            {day.isRest ? 'Rest Day: On' : 'Mark as Rest Day'}
+            <span className="rest-switch-label">Rest Day</span>
           </button>
           <span className={`status-select status-${dayStatus(day)}`} aria-label="Workout status">{STATUS_LABELS[dayStatus(day)]}</span>
           {confirmDeleteDay ? (
@@ -99,18 +102,19 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
 
       {day.isRest ? (
         <div className="rest-card" style={{ '--rest-img': `url(${REST_IMG})` }}>
-          <div className="rest-head">
-            <i className="bi bi-moon-stars-fill"></i>
-            <div>
-              <div className="rest-eyebrow">Recovery</div>
-              <h4>Rest Day</h4>
-            </div>
+          <div className="rest-banner">
+            <div className="rest-eyebrow">Recovery</div>
+            <h4>Rest Day</h4>
+            <p className="rest-lead">You earned this one. Muscle is built on the days you rest.</p>
           </div>
           <ul className="rest-list">
-            <li><i className="bi bi-moon"></i><span><b>Sleep</b> 7 to 9 hours - that is when muscle is rebuilt</span></li>
-            <li><i className="bi bi-droplet-half"></i><span><b>Water</b> sip through the day, not all at once</span></li>
-            <li><i className="bi bi-egg-fried"></i><span><b>Protein</b> keep it high today - repair happens now, not in the gym</span></li>
-            <li><i className="bi bi-person-walking"></i><span><b>Light movement</b> a 20 to 30 minute walk, then 5 to 10 minutes of stretching</span></li>
+            <li><i className="bi bi-moon"></i><span><b>Sleep</b> 7 to 9 hours. Most repair happens in deep sleep.</span></li>
+            <li><i className="bi bi-droplet-half"></i><span><b>Water</b> sip through the day, not all at once.</span></li>
+            <li><i className="bi bi-egg-fried"></i><span><b>Protein</b> keep it high today. This is when muscle is rebuilt.</span></li>
+            <li><i className="bi bi-cup-hot"></i><span><b>A real meal</b> carbs and vegetables too, to refill what training used.</span></li>
+            <li><i className="bi bi-arrows-expand"></i><span><b>Mobility</b> 5 to 10 minutes on whatever feels tight: hips, shoulders, calves.</span></li>
+            <li><i className="bi bi-person-walking"></i><span><b>Light movement</b> a 20 to 30 minute walk keeps blood moving without adding load.</span></li>
+            <li><i className="bi bi-brightness-high"></i><span><b>Daylight</b> 10 to 15 minutes outside helps you sleep tonight.</span></li>
           </ul>
         </div>
       ) : day.exercises.length === 0 ? (
