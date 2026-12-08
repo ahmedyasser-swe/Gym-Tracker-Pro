@@ -68,6 +68,7 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
 
       <div className="card">
         <DayCard
+          key={activeDay.id}
           day={activeDay}
           onUpdateDay={updateDay}
           onDeleteDay={() => deleteDay(activeDay.id)}

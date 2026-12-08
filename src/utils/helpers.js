@@ -67,13 +67,133 @@ export function globalStats(days) {
   return { totalDays, totalExercises, totalSets, totalWeightEntries, completedDays, workoutCompletion }
 }
 
+const DAY_STATUSES = ['not-started', 'in-progress', 'completed']
+
+function asText(value, fallback = '') {
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+  return fallback
+}
+
+function takeId(candidate, prefix, used) {
+  const id = typeof candidate === 'string' && candidate.trim() ? candidate : makeId(prefix)
+  if (used.has(id)) {
+    const fresh = makeId(prefix)
+    used.add(fresh)
+    return fresh
+  }
+  used.add(id)
+  return id
+}
+
+function isRecord(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * Validates an imported backup and fills in anything a slightly older or hand-edited
+ * file is missing (day status, exercise sets/description/completed, set fields), so a
+ * recoverable file imports cleanly instead of crashing a render later.
+ *
+ * Returns { ok: true, days, repairs } or { ok: false, error } when the file cannot be
+ * turned into a usable program at all.
+ */
+export function normaliseWorkoutData(raw) {
+  if (!isRecord(raw)) {
+    return { ok: false, error: 'that file is not a workout backup - expected a JSON object with a "days" list.' }
+  }
+  if (!Array.isArray(raw.days)) {
+    return { ok: false, error: 'that file has no "days" list, so there is no workout to import.' }
+  }
+  if (raw.days.length === 0) {
+    return { ok: false, error: 'that file\u2019s "days" list is empty, so there is nothing to import.' }
+  }
+
+  const dayIds = new Set()
+  const repairs = []
+  const days = []
+
+  for (let dayIndex = 0; dayIndex < raw.days.length; dayIndex += 1) {
+    const rawDay = raw.days[dayIndex]
+    const dayLabel = asText(rawDay?.name).trim() || `Day ${dayIndex + 1}`
+
+    if (!isRecord(rawDay)) {
+      return { ok: false, error: `entry ${dayIndex + 1} in the "days" list is not a day object.` }
+    }
+    if (!Array.isArray(rawDay.exercises)) {
+      return { ok: false, error: `day "${dayLabel}" has no "exercises" list, so the file cannot be read.` }
+    }
+
+    const day = {
+      id: takeId(rawDay.id, 'day', dayIds),
+      name: asText(rawDay.name, `Day ${dayIndex + 1}`),
+      description: asText(rawDay.description),
+      status: DAY_STATUSES.includes(rawDay.status) ? rawDay.status : 'not-started',
+      exercises: [],
+    }
+    if (typeof rawDay.name !== 'string' || !rawDay.name.trim()) {
+      repairs.push(`day ${dayIndex + 1} had no name (set to "${day.name}")`)
+    }
+    if (!DAY_STATUSES.includes(rawDay.status)) {
+      repairs.push(`"${day.name}" had no valid status (set to Not Started)`)
+    }
+
+    const exerciseIds = new Set()
+    for (let exerciseIndex = 0; exerciseIndex < rawDay.exercises.length; exerciseIndex += 1) {
+      const rawExercise = rawDay.exercises[exerciseIndex]
+      const exerciseLabel = asText(rawExercise?.name).trim() || `exercise ${exerciseIndex + 1}`
+
+      if (!isRecord(rawExercise)) {
+        return { ok: false, error: `${exerciseLabel} on "${day.name}" is not an exercise object.` }
+      }
+      if (rawExercise.sets !== undefined && rawExercise.sets !== null && !Array.isArray(rawExercise.sets)) {
+        return { ok: false, error: `"${exerciseLabel}" on "${day.name}" has a "sets" value that is not a list.` }
+      }
+
+      const exercise = {
+        id: takeId(rawExercise.id, 'exercise', exerciseIds),
+        name: asText(rawExercise.name, `Exercise ${exerciseIndex + 1}`),
+        description: asText(rawExercise.description),
+        completed: rawExercise.completed === true,
+        sets: [],
+      }
+      if (!Array.isArray(rawExercise.sets)) {
+        repairs.push(`"${exercise.name}" on "${day.name}" had no sets list (added an empty one)`)
+      }
+      if (typeof rawExercise.name !== 'string' || !rawExercise.name.trim()) {
+        repairs.push(`an exercise on "${day.name}" had no name (set to "${exercise.name}")`)
+      }
+
+      const setIds = new Set()
+      const rawSets = Array.isArray(rawExercise.sets) ? rawExercise.sets : []
+      for (let setIndex = 0; setIndex < rawSets.length; setIndex += 1) {
+        const rawSet = rawSets[setIndex]
+        if (!isRecord(rawSet)) {
+          repairs.push(`a set on "${exercise.name}" was not a set object (replaced with an empty set)`)
+          exercise.sets.push({ id: makeId('set'), index: setIndex, weight: '', reps: '', notes: '' })
+          continue
+        }
+        exercise.sets.push({
+          id: takeId(rawSet.id, 'set', setIds),
+          index: Number.isInteger(rawSet.index) ? rawSet.index : setIndex,
+          weight: asText(rawSet.weight),
+          reps: asText(rawSet.reps),
+          notes: asText(rawSet.notes),
+        })
+        if (rawSet.id === undefined) {
+          repairs.push(`a set on "${exercise.name}" had no id (rebuilt it)`)
+        }
+      }
+
+      day.exercises.push(exercise)
+    }
+
+    days.push(day)
+  }
+
+  return { ok: true, days, repairs }
+}
+
 export function isValidWorkoutData(data) {
-  if (!data || typeof data !== 'object') return false
-  if (!Array.isArray(data.days)) return false
-  return data.days.every(
-    (d) =>
-      typeof d.id === 'string' &&
-      typeof d.name === 'string' &&
-      Array.isArray(d.exercises)
-  )
+  return normaliseWorkoutData(data).ok
 }
