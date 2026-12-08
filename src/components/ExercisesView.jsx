@@ -66,7 +66,7 @@ export default function ExercisesView({ days, onNavigate, setActiveDayId }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 3 }}>
-                  {ex.completed && <i className="bi bi-check-circle-fill" style={{ color: 'var(--navy-light)', marginRight: 6 }}></i>}
+                  {ex.completed && <i className="bi bi-check-circle-fill" style={{ color: 'var(--green)', marginRight: 6 }}></i>}
                   {ex.name || 'Untitled exercise'}
                 </div>
                 <div style={{ color: 'var(--text-dim)', fontSize: 13 }}>{day.name} · {ex.sets.length} sets</div>
