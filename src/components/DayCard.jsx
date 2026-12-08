@@ -16,6 +16,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
   const [confirmDeleteDay, setConfirmDeleteDay] = useState(false)
   const [focusExerciseId, setFocusExerciseId] = useState(null)
   const stats = dayStats(day)
+  const hasExercises = day.exercises.length > 0
 
   const updateDay = (patch) => onUpdateDay({ ...day, ...patch })
 
@@ -71,22 +72,26 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
         </div>
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={day.isRest}
-            className={`rest-switch ${day.isRest ? 'is-on' : 'is-off'}`}
-            onClick={() => {
-              const next = !day.isRest
-              updateDay({ isRest: next })
-              onToast(next ? 'Day marked as rest' : 'Rest day removed')
-            }}
-            title={day.isRest ? 'Turn rest day off' : 'Mark this day as a rest day'}
-          >
-            <span className="rest-switch-track"><span className="rest-switch-knob" /></span>
-            <i className={`bi ${day.isRest ? 'bi-moon-stars-fill' : 'bi-moon-stars'}`}></i>
-            <span className="rest-switch-label">Rest Day</span>
-          </button>
+          {/* The rest choice only exists while the day is empty. Once exercises are
+              logged the choice is made; a rest day keeps the switch so it can be undone. */}
+          {(!hasExercises || day.isRest) && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={day.isRest}
+              className={`rest-switch ${day.isRest ? 'is-on' : 'is-off'}`}
+              onClick={() => {
+                const next = !day.isRest
+                updateDay({ isRest: next })
+                onToast(next ? 'Day marked as rest' : 'Rest day removed')
+              }}
+              title={day.isRest ? 'Turn rest day off' : 'Mark this day as a rest day'}
+            >
+              <span className="rest-switch-track"><span className="rest-switch-knob" /></span>
+              <i className={`bi ${day.isRest ? 'bi-moon-stars-fill' : 'bi-moon-stars'}`}></i>
+              <span className="rest-switch-label">Rest Day</span>
+            </button>
+          )}
           <span className={`status-select status-${dayStatus(day)}`} aria-label="Workout status">{STATUS_LABELS[dayStatus(day)]}</span>
           {confirmDeleteDay ? (
             <>
