@@ -130,13 +130,6 @@ const en = {
   'settings.resetConfirm': 'Delete and reset',
   'settings.resetToast': 'Workout data reset',
   'settings.resetFailed': 'Reset failed: {message}',
-  'settings.arabicNameTitle': 'Arabic name',
-  'settings.arabicNameCopy': 'Optional. Shown in the Arabic version of the app instead of the name from sign-up. Leave it empty to keep using that name.',
-  'settings.arabicNamePlaceholder': 'e.g. Ahmed',
-  'settings.arabicNameSave': 'Save',
-  'settings.arabicNameSaved': 'Arabic name saved',
-  'settings.arabicNameCleared': 'Arabic name cleared',
-  'settings.arabicNameFailed': 'The Arabic name could not be saved. Try again.',
   'settings.language': 'Language',
   'settings.languageCopy': 'The language of the app. The program you wrote stays exactly as it is.',
 
