@@ -9,7 +9,12 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) 
 
   return (
     <div>
-      {firstName && <p className="dash-greeting">Welcome back, {firstName}</p>}
+      {firstName && (
+        <div className="dash-greeting">
+          <span className="dash-greeting-hello">Welcome</span>
+          <span className="dash-greeting-name">{firstName}</span>
+        </div>
+      )}
 
       <div className="hero" style={{ '--hero-img': `url(${HERO_IMG})`, '--hero-img-desk': `url(${HERO_IMG_DESK})` }}>
         <div>
