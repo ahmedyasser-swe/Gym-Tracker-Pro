@@ -4,11 +4,15 @@ import { makeId } from '../utils/helpers.js'
 // Everything the app reads from or writes to the account lives here. The rest
 // of the app keeps working with the same nested shape it always used:
 // days -> exercises -> sets.
+//
+// Reads and writes are plain single-table queries, stitched together here in
+// the client. Embedded selects lean on PostgREST knowing the foreign keys, and
+// when its schema cache is out of step every load fails at once. Three simple
+// queries cannot fail that way.
 
-const PROGRAM_SELECT = [
-  'id, name, description, status, is_rest, sort_order',
-  'exercises ( id, name, description, completed, sort_order, sets ( id, set_index, weight, reps, notes ) )',
-].join(', ')
+const DAY_COLUMNS = 'id, user_id, name, description, status, is_rest, sort_order'
+const EXERCISE_COLUMNS = 'id, user_id, day_id, name, description, completed, sort_order'
+const SET_COLUMNS = 'id, user_id, exercise_id, set_index, weight, reps, notes'
 
 const DAY_FIELDS = ['name', 'description', 'status', 'is_rest', 'sort_order']
 const EXERCISE_FIELDS = ['day_id', 'name', 'description', 'completed', 'sort_order']
@@ -18,8 +22,22 @@ function sortByOrder(a, b) {
   return (a.sort_order ?? 0) - (b.sort_order ?? 0)
 }
 
-function toProgram(rows) {
-  return (rows || [])
+function groupBy(rows, key) {
+  const grouped = new Map()
+  for (const row of rows || []) {
+    const id = row[key]
+    if (!grouped.has(id)) grouped.set(id, [])
+    grouped.get(id).push(row)
+  }
+  return grouped
+}
+
+/** Stitch three flat lists back into the days -> exercises -> sets shape. */
+export function assembleProgram(dayRows, exerciseRows, setRows) {
+  const exercisesByDay = groupBy(exerciseRows, 'day_id')
+  const setsByExercise = groupBy(setRows, 'exercise_id')
+
+  return (dayRows || [])
     .slice()
     .sort(sortByOrder)
     .map((day) => ({
@@ -28,7 +46,7 @@ function toProgram(rows) {
       description: day.description || '',
       status: day.status || 'not-started',
       isRest: day.is_rest === true,
-      exercises: (day.exercises || [])
+      exercises: (exercisesByDay.get(day.id) || [])
         .slice()
         .sort(sortByOrder)
         .map((exercise) => ({
@@ -36,7 +54,7 @@ function toProgram(rows) {
           name: exercise.name || 'Exercise',
           description: exercise.description || '',
           completed: exercise.completed === true,
-          sets: (exercise.sets || [])
+          sets: (setsByExercise.get(exercise.id) || [])
             .slice()
             .sort((a, b) => (a.set_index ?? 0) - (b.set_index ?? 0))
             .map((set) => ({
@@ -50,9 +68,10 @@ function toProgram(rows) {
     }))
 }
 
-function dayRow(day, index) {
+function dayRow(day, index, userId) {
   return {
     id: day.id,
+    user_id: userId,
     name: day.name || 'Day',
     description: day.description || '',
     status: day.status || 'not-started',
@@ -61,9 +80,10 @@ function dayRow(day, index) {
   }
 }
 
-function exerciseRow(exercise, dayId, index) {
+function exerciseRow(exercise, dayId, index, userId) {
   return {
     id: exercise.id,
+    user_id: userId,
     day_id: dayId,
     name: exercise.name || 'Exercise',
     description: exercise.description || '',
@@ -72,9 +92,10 @@ function exerciseRow(exercise, dayId, index) {
   }
 }
 
-function setRow(set, exerciseId, index) {
+function setRow(set, exerciseId, index, userId) {
   return {
     id: set.id,
+    user_id: userId,
     exercise_id: exerciseId,
     set_index: Number.isInteger(set.index) ? set.index : index,
     weight: set.weight ?? '',
@@ -83,23 +104,23 @@ function setRow(set, exerciseId, index) {
   }
 }
 
-// Nested rows for an insert: the parent foreign key is filled in by the
-// relationship, so it is left out here.
-function nestedSets(sets) {
-  return (sets || []).map((set, index) => {
-    const row = setRow(set, undefined, index)
-    delete row.exercise_id
-    return row
-  })
-}
+/** One row per record, parents first, with the foreign keys filled in. */
+function flattenProgram(days, userId) {
+  const dayRows = []
+  const exerciseRows = []
+  const setRows = []
 
-function nestedExercises(exercises) {
-  return (exercises || []).map((exercise, index) => {
-    const row = exerciseRow(exercise, undefined, index)
-    delete row.day_id
-    row.sets = nestedSets(exercise.sets)
-    return row
+  ;(days || []).forEach((day, dayIndex) => {
+    dayRows.push(dayRow(day, dayIndex, userId))
+    ;(day.exercises || []).forEach((exercise, exerciseIndex) => {
+      exerciseRows.push(exerciseRow(exercise, day.id, exerciseIndex, userId))
+      ;(exercise.sets || []).forEach((set, setIndex) => {
+        setRows.push(setRow(set, exercise.id, setIndex, userId))
+      })
+    })
   })
+
+  return { dayRows, exerciseRows, setRows }
 }
 
 function changedFields(previous, next, fields) {
@@ -118,21 +139,41 @@ function collectError(errors, result) {
   if (result && result.error) errors.push(result.error.message)
 }
 
-/** Load the signed-in user's whole program. */
-export async function fetchProgram() {
-  const { data, error } = await supabase
-    .from('days')
-    .select(PROGRAM_SELECT)
-    .order('sort_order', { ascending: true })
-  if (error) throw new Error(error.message)
-  return toProgram(data)
+async function insertRows(table, rows) {
+  if (!rows || rows.length === 0) return null
+  const { error } = await supabase.from(table).insert(rows)
+  return error || null
+}
+
+async function deleteByIds(table, column, ids) {
+  if (!ids || ids.length === 0) return null
+  const { error } = await supabase.from(table).delete().in(column, ids)
+  return error || null
+}
+
+/** Load the signed-in user's whole program, three queries, no embeds. */
+export async function fetchProgram(userId) {
+  if (!userId) throw new Error('Not signed in')
+
+  const [dayResult, exerciseResult, setResult] = await Promise.all([
+    supabase.from('days').select(DAY_COLUMNS).eq('user_id', userId).order('sort_order', { ascending: true }),
+    supabase.from('exercises').select(EXERCISE_COLUMNS).eq('user_id', userId).order('sort_order', { ascending: true }),
+    supabase.from('sets').select(SET_COLUMNS).eq('user_id', userId).order('set_index', { ascending: true }),
+  ])
+
+  const failure = dayResult.error || exerciseResult.error || setResult.error
+  if (failure) throw new Error(failure.message)
+
+  return assembleProgram(dayResult.data, exerciseResult.data, setResult.data)
 }
 
 /**
  * Save a change by sending only the rows that differ between the last known
  * saved program and the new one. Returns nothing; throws on the first failure.
  */
-export async function syncProgram(previousDays, nextDays) {
+export async function syncProgram(previousDays, nextDays, userId) {
+  if (!userId) return
+
   const previous = previousDays || []
   const next = nextDays || []
   const errors = []
@@ -140,11 +181,18 @@ export async function syncProgram(previousDays, nextDays) {
   const previousDayById = new Map(previous.map((day) => [day.id, day]))
   const nextDayById = new Map(next.map((day) => [day.id, day]))
 
-  // Days that are gone. Their exercises and sets cascade with them.
-  const removedDayIds = previous.filter((day) => !nextDayById.has(day.id)).map((day) => day.id)
-  if (removedDayIds.length > 0) {
-    collectError(errors, await supabase.from('days').delete().in('id', removedDayIds))
-  }
+  // Days that are gone, with the rows that belonged to them.
+  const removedDayIds = []
+  const removedDayExerciseIds = []
+  const removedDaySetIds = []
+  previous.forEach((day) => {
+    if (nextDayById.has(day.id)) return
+    removedDayIds.push(day.id)
+    ;(day.exercises || []).forEach((exercise) => {
+      removedDayExerciseIds.push(exercise.id)
+      ;(exercise.sets || []).forEach((set) => removedDaySetIds.push(set.id))
+    })
+  })
 
   const dayInserts = []
   const dayUpdates = []
@@ -157,33 +205,44 @@ export async function syncProgram(previousDays, nextDays) {
 
   next.forEach((day, dayIndex) => {
     const previousDay = previousDayById.get(day.id)
-    const row = dayRow(day, dayIndex)
+    const row = dayRow(day, dayIndex, userId)
 
     if (!previousDay) {
-      dayInserts.push({ ...row, exercises: nestedExercises(day.exercises) })
+      dayInserts.push(row)
+      ;(day.exercises || []).forEach((exercise, exerciseIndex) => {
+        exerciseInserts.push(exerciseRow(exercise, day.id, exerciseIndex, userId))
+        ;(exercise.sets || []).forEach((set, setIndex) => {
+          setInserts.push(setRow(set, exercise.id, setIndex, userId))
+        })
+      })
       return
     }
 
-    const dayPatch = changedFields(dayRow(previousDay, previous.indexOf(previousDay)), row, DAY_FIELDS)
+    const dayPatch = changedFields(dayRow(previousDay, previous.indexOf(previousDay), userId), row, DAY_FIELDS)
     if (dayPatch) dayUpdates.push({ id: day.id, patch: dayPatch })
 
     const previousExercises = previousDay.exercises || []
     const nextExerciseIds = new Set((day.exercises || []).map((exercise) => exercise.id))
     previousExercises.forEach((exercise) => {
-      if (!nextExerciseIds.has(exercise.id)) removedExerciseIds.push(exercise.id)
+      if (nextExerciseIds.has(exercise.id)) return
+      removedExerciseIds.push(exercise.id)
+      ;(exercise.sets || []).forEach((set) => removedSetIds.push(set.id))
     })
 
     ;(day.exercises || []).forEach((exercise, exerciseIndex) => {
       const previousExercise = previousExercises.find((item) => item.id === exercise.id)
-      const exerciseFields = exerciseRow(exercise, day.id, exerciseIndex)
+      const exerciseFields = exerciseRow(exercise, day.id, exerciseIndex, userId)
 
       if (!previousExercise) {
-        exerciseInserts.push({ ...exerciseFields, sets: nestedSets(exercise.sets) })
+        exerciseInserts.push(exerciseFields)
+        ;(exercise.sets || []).forEach((set, setIndex) => {
+          setInserts.push(setRow(set, exercise.id, setIndex, userId))
+        })
         return
       }
 
       const exercisePatch = changedFields(
-        exerciseRow(previousExercise, previousDay.id, previousExercises.indexOf(previousExercise)),
+        exerciseRow(previousExercise, previousDay.id, previousExercises.indexOf(previousExercise), userId),
         exerciseFields,
         EXERCISE_FIELDS
       )
@@ -197,25 +256,27 @@ export async function syncProgram(previousDays, nextDays) {
 
       ;(exercise.sets || []).forEach((set, setIndex) => {
         const previousSet = previousSets.find((item) => item.id === set.id)
-        const setFields = setRow(set, exercise.id, setIndex)
+        const setFields = setRow(set, exercise.id, setIndex, userId)
 
         if (!previousSet) {
           setInserts.push(setFields)
           return
         }
 
-        const setPatch = changedFields(setRow(previousSet, exercise.id, previousSets.indexOf(previousSet)), setFields, SET_FIELDS)
+        const setPatch = changedFields(
+          setRow(previousSet, exercise.id, previousSets.indexOf(previousSet), userId),
+          setFields,
+          SET_FIELDS
+        )
         if (setPatch) setUpdates.push({ id: set.id, patch: setPatch })
       })
     })
   })
 
-  if (removedSetIds.length > 0) {
-    collectError(errors, await supabase.from('sets').delete().in('id', removedSetIds))
-  }
-  if (removedExerciseIds.length > 0) {
-    collectError(errors, await supabase.from('exercises').delete().in('id', removedExerciseIds))
-  }
+  // Children before parents, so this holds whether or not the database cascades.
+  collectError(errors, await deleteByIds('sets', 'id', [...removedSetIds, ...removedDaySetIds]))
+  collectError(errors, await deleteByIds('exercises', 'id', [...removedExerciseIds, ...removedDayExerciseIds]))
+  collectError(errors, await deleteByIds('days', 'id', removedDayIds))
 
   if (dayUpdates.length > 0) {
     await Promise.all(
@@ -235,15 +296,10 @@ export async function syncProgram(previousDays, nextDays) {
     )
   }
 
-  if (dayInserts.length > 0) {
-    collectError(errors, await supabase.from('days').insert(dayInserts))
-  }
-  if (exerciseInserts.length > 0) {
-    collectError(errors, await supabase.from('exercises').insert(exerciseInserts))
-  }
-  if (setInserts.length > 0) {
-    collectError(errors, await supabase.from('sets').insert(setInserts))
-  }
+  // Parents before children.
+  collectError(errors, await insertRows('days', dayInserts))
+  collectError(errors, await insertRows('exercises', exerciseInserts))
+  collectError(errors, await insertRows('sets', setInserts))
 
   if (errors.length > 0) throw new Error(errors[0])
 }
@@ -254,18 +310,23 @@ export async function syncProgram(previousDays, nextDays) {
  * was saved on this device before accounts existed.
  */
 export async function replaceProgram(days, userId) {
-  const { error: deleteError } = await supabase.from('days').delete().eq('user_id', userId)
-  if (deleteError) throw new Error(deleteError.message)
+  if (!userId) throw new Error('Not signed in')
 
-  const rows = (days || []).map((day, index) => ({
-    ...dayRow(day, index),
-    exercises: nestedExercises(day.exercises),
-  }))
-  if (rows.length === 0) return []
+  const { dayRows, exerciseRows, setRows } = flattenProgram(days, userId)
 
-  const { data, error } = await supabase.from('days').insert(rows).select(PROGRAM_SELECT)
-  if (error) throw new Error(error.message)
-  return toProgram(data)
+  const failures = [
+    await supabase.from('sets').delete().eq('user_id', userId),
+    await supabase.from('exercises').delete().eq('user_id', userId),
+    await supabase.from('days').delete().eq('user_id', userId),
+  ]
+  const failure = failures.find((result) => result && result.error)
+  if (failure) throw new Error(failure.error.message)
+
+  const insertError =
+    (await insertRows('days', dayRows)) || (await insertRows('exercises', exerciseRows)) || (await insertRows('sets', setRows))
+  if (insertError) throw new Error(insertError.message)
+
+  return fetchProgram(userId)
 }
 
 /** Give every record a fresh database id, for imported or legacy programs. */

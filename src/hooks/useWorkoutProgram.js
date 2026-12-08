@@ -70,7 +70,7 @@ export function useWorkoutProgram(session, onToast) {
 
     ;(async () => {
       try {
-        let program = await fetchProgram()
+        let program = await fetchProgram(userId)
 
         if (program.length === 0) {
           const local = readLocalProgram()
@@ -113,7 +113,7 @@ export function useWorkoutProgram(session, onToast) {
       if (!userId) return
       queueRef.current = queueRef.current.then(async () => {
         try {
-          await syncProgram(savedRef.current, nextDays)
+          await syncProgram(savedRef.current, nextDays, userId)
           savedRef.current = nextDays
           writeCache(userId, nextDays)
           setError('')

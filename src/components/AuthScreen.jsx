@@ -56,7 +56,7 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
         </div>
 
         <div className="auth-eyebrow">Your account</div>
-        <h1 className="auth-title">{isSignIn ? 'WELCOME BACK' : 'CREATE YOUR ACCOUNT'}</h1>
+        <h1 className="auth-title">{isSignIn ? 'WELCOME' : 'CREATE YOUR ACCOUNT'}</h1>
         <p className="auth-sub">
           {isSignIn
             ? 'Sign in to load your program and keep every set you log.'
