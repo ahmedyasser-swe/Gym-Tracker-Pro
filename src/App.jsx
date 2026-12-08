@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import PlanView from './components/PlanView.jsx'
 import ExercisesView from './components/ExercisesView.jsx'
 import ProgramsView from './components/ProgramsView.jsx'
-import ProgramStartPrompt from './components/ProgramStartPrompt.jsx'
 import SettingsView from './components/SettingsView.jsx'
 import AuthScreen from './components/AuthScreen.jsx'
 import Toast from './components/Toast.jsx'
@@ -15,11 +14,13 @@ import { supabaseConfigured } from './lib/supabase.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 import { displayName } from './utils/names.js'
 import { useT } from './i18n/index.jsx'
+import { programById } from './data/programs.js'
 import {
   buildProgramDays,
-  hasOwnPlan,
-  markProgramPromptSeen,
-  programPromptSeen,
+  clearAppliedProgramId,
+  matchesProgram,
+  readAppliedProgramId,
+  saveAppliedProgramId,
 } from './lib/programPlan.js'
 
 export default function App() {
@@ -73,9 +74,19 @@ function Tracker({ session, onSignOut }) {
   const firstName = displayName(firstNameFromSession(session), lang)
   const userId = session?.user?.id || ''
 
+  // Which ready-made program the plan is following. Remembered per account, and
+  // only trusted while the plan on screen still looks like that program.
+  const [appliedId, setAppliedId] = useState(() => readAppliedProgramId(userId))
+  const appliedProgram = useMemo(() => {
+    const program = programById(appliedId)
+    return program && matchesProgram(days, program) ? program : null
+  }, [appliedId, days])
+
   const resetToDefault = async () => {
     await replaceAll(defaultDays())
     setActiveDayId(null)
+    clearAppliedProgramId(userId)
+    setAppliedId(null)
   }
 
   // A program becomes the person's plan. The confirmation and the toast belong
@@ -84,38 +95,19 @@ function Tracker({ session, onSignOut }) {
     async (program) => {
       await replaceAll(buildProgramDays(program))
       setActiveDayId(null)
+      saveAppliedProgramId(userId, program.id)
+      setAppliedId(program.id)
     },
-    [replaceAll, setActiveDayId]
+    [replaceAll, setActiveDayId, userId]
   )
 
-  // The first-run question is asked once per account, and only while the plan is
-  // still empty. Once it is answered or closed it does not come back.
-  const [showStartPrompt, setShowStartPrompt] = useState(false)
-  const promptCheckedRef = useRef(false)
-
-  useEffect(() => {
-    if (loading || promptCheckedRef.current || !userId) return
-    promptCheckedRef.current = true
-    if (hasOwnPlan(days) || programPromptSeen(userId)) return
-    setShowStartPrompt(true)
-  }, [loading, days, userId])
-
-  const closeStartPrompt = () => {
-    markProgramPromptSeen(userId)
-    setShowStartPrompt(false)
-  }
-
-  const startFromPrompt = async (program) => {
-    markProgramPromptSeen(userId)
-    setShowStartPrompt(false)
-    try {
-      await applyProgram(program)
-      pushToast(`${program.name} is now your plan`)
-      setPage('plan')
-    } catch (err) {
-      pushToast(`Could not start that program: ${err.message}`, 'error')
-    }
-  }
+  // Leaving a program puts the plan back to the seven empty days it started with.
+  const leaveProgram = useCallback(async () => {
+    await replaceAll(defaultDays())
+    setActiveDayId(null)
+    clearAppliedProgramId(userId)
+    setAppliedId(null)
+  }, [replaceAll, setActiveDayId, userId])
 
   return (
     <div className="app-shell">
@@ -157,7 +149,9 @@ function Tracker({ session, onSignOut }) {
             {page === 'programs' && (
               <ProgramsView
                 days={days}
+                appliedProgram={appliedProgram}
                 onUseProgram={applyProgram}
+                onLeaveProgram={leaveProgram}
                 onToast={pushToast}
                 onNavigate={setPage}
               />
@@ -172,6 +166,8 @@ function Tracker({ session, onSignOut }) {
                 onToast={pushToast}
                 userEmail={session?.user?.email || ''}
                 onSignOut={onSignOut}
+                appliedProgram={appliedProgram}
+                onOpenPrograms={() => setPage('programs')}
               />
             )}
           </>
@@ -187,21 +183,6 @@ function Tracker({ session, onSignOut }) {
       )}
 
       <Toast toasts={toasts} />
-
-      {showStartPrompt && (
-        <ProgramStartPrompt
-          onApply={startFromPrompt}
-          onBuildOwn={() => {
-            closeStartPrompt()
-            setPage('plan')
-          }}
-          onBrowse={() => {
-            closeStartPrompt()
-            setPage('programs')
-          }}
-          onClose={closeStartPrompt}
-        />
-      )}
     </div>
   )
 }

@@ -7,12 +7,12 @@ import { planSize } from '../lib/programPlan.js'
 const LEVELS = ['All', 'Beginner', 'Intermediate', 'Advanced']
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }) {
+export default function ProgramsView({ days, appliedProgram, onUseProgram, onLeaveProgram, onToast, onNavigate }) {
   const [selectedId, setSelectedId] = useState(null)
   const [level, setLevel] = useState('All')
   const [confirming, setConfirming] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const [applying, setApplying] = useState(false)
-  const [appliedId, setAppliedId] = useState(null)
   const [openExercise, setOpenExercise] = useState(null)
 
   const program = selectedId ? programById(selectedId) : null
@@ -21,7 +21,6 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
     setApplying(true)
     try {
       await onUseProgram(target)
-      setAppliedId(target.id)
       onToast(`${target.name} is now your plan`)
     } catch (error) {
       onToast(`Could not start that program: ${error.message}`, 'error')
@@ -31,11 +30,50 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
     }
   }
 
+  const leave = async () => {
+    setLeaving(false)
+    try {
+      await onLeaveProgram()
+      setSelectedId(null)
+      onToast('You left the program - your plan is back to the seven empty days')
+    } catch (error) {
+      onToast(`Could not leave the program: ${error.message}`, 'error')
+    }
+  }
+
+  const currentStrip = (which) => (
+    <div className="program-current" role="status">
+      <i className="bi bi-check-circle-fill"></i>
+      <div className="program-current-text">
+        <b>You are following {which.name}.</b> Its week is in your Workout Plan.
+      </div>
+      <div className="program-current-actions">
+        <button className="btn btn-sm btn-outline" onClick={() => onNavigate('plan')}>
+          Open my plan <i className="bi bi-arrow-right"></i>
+        </button>
+        <button className="btn btn-sm btn-ghost" onClick={() => setLeaving(true)}>
+          Leave program
+        </button>
+      </div>
+    </div>
+  )
+
+  const leaveDialog = leaving && (
+    <Modal
+      title={`Leave ${appliedProgram ? appliedProgram.name : 'this program'}?`}
+      message={`This deletes the ${planSize(days).days} days and ${planSize(days).exercises} exercises in your plan, including any weights you have logged, and puts back the seven empty days. It cannot be undone.`}
+      confirmLabel="Leave program"
+      onConfirm={leave}
+      onCancel={() => setLeaving(false)}
+    />
+  )
+
   if (program) {
     const totals = programTotals(program)
     const week = program.week || []
     const current = planSize(days)
     const hasSomethingToLose = current.exercises > 0
+    const isFollowing = appliedProgram?.id === program.id
 
     return (
       <div>
@@ -52,22 +90,29 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
             <h1 className="page-title">{program.name}</h1>
             <p className="program-hero-copy">{program.tagline}</p>
           </div>
-          <button className="btn btn-primary" onClick={() => setConfirming(true)} disabled={applying}>
-            <i className="bi bi-play-fill"></i> Use this program
-          </button>
+          {!isFollowing && (
+            <button className="btn btn-primary" onClick={() => setConfirming(true)} disabled={applying}>
+              <i className="bi bi-play-fill"></i> Use this program
+            </button>
+          )}
         </div>
 
-        <p className="program-why">{program.why}</p>
-
-        {appliedId === program.id && (
-          <div className="program-applied" role="status">
-            <i className="bi bi-check-circle-fill"></i>
-            <span>This program is in your plan now. Every day can be edited in Workout Plan.</span>
-            <button className="btn btn-sm btn-outline" onClick={() => onNavigate('plan')}>
-              Open my plan <i className="bi bi-arrow-right"></i>
-            </button>
+        <div className="program-explain">
+          <div className="program-explain-row">
+            <span className="program-explain-label">What it splits</span>
+            <p>{program.split}</p>
           </div>
-        )}
+          <div className="program-explain-row">
+            <span className="program-explain-label">Who it suits</span>
+            <p>{program.suits}</p>
+          </div>
+          <div className="program-explain-row">
+            <span className="program-explain-label">A session looks like</span>
+            <p>{program.sessionLook}</p>
+          </div>
+        </div>
+
+        {isFollowing && currentStrip(program)}
 
         <div className="week-ribbon" aria-label="The training week">
           {WEEKDAYS.map((label, index) => {
@@ -136,9 +181,11 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
 
         <div className="program-foot">
           <p>Tap any exercise to see how it is done.</p>
-          <button className="btn btn-primary" onClick={() => setConfirming(true)} disabled={applying}>
-            <i className="bi bi-play-fill"></i> Use this program
-          </button>
+          {!isFollowing && (
+            <button className="btn btn-primary" onClick={() => setConfirming(true)} disabled={applying}>
+              <i className="bi bi-play-fill"></i> Use this program
+            </button>
+          )}
         </div>
 
         {confirming && (
@@ -164,6 +211,8 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
             onClose={() => setOpenExercise(null)}
           />
         )}
+
+        {leaveDialog}
       </div>
     )
   }
@@ -176,6 +225,8 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
       <p className="page-subtitle">
         Ready-made programs for every level. Pick one, and the whole week is written for you.
       </p>
+
+      {appliedProgram && currentStrip(appliedProgram)}
 
       <div className="filter-chips">
         {LEVELS.map((item) => (
@@ -192,14 +243,25 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
       <div className="programs-grid">
         {visible.map((item) => {
           const totals = programTotals(item)
+          const isFollowing = appliedProgram?.id === item.id
           return (
-            <button className="program-card" key={item.id} onClick={() => setSelectedId(item.id)}>
+            <button
+              className={`program-card ${isFollowing ? 'is-current' : ''}`}
+              key={item.id}
+              onClick={() => setSelectedId(item.id)}
+            >
               <div className="program-card-top">
                 <span className="program-monogram">{item.short}</span>
-                <span className={`program-level level-${item.level.toLowerCase()}`}>{item.level}</span>
+                <span className="program-badges">
+                  {isFollowing && <span className="program-level level-current">Following</span>}
+                  <span className={`program-level level-${item.level.toLowerCase()}`}>{item.level}</span>
+                </span>
               </div>
               <h3>{item.name}</h3>
               <p className="program-card-tagline">{item.tagline}</p>
+              <p className="program-card-suits">
+                <i className="bi bi-person-check"></i> {item.suitsShort}
+              </p>
               <div className="program-facts">
                 <span><i className="bi bi-calendar-week"></i> {totals.days} days a week</span>
                 <span><i className="bi bi-clock"></i> {item.session}</span>
@@ -212,6 +274,8 @@ export default function ProgramsView({ days, onUseProgram, onToast, onNavigate }
           )
         })}
       </div>
+
+      {leaveDialog}
     </div>
   )
 }

@@ -572,7 +572,12 @@ export const PROGRAMS = [
     short: 'FB',
     level: 'Beginner',
     tagline: 'Three short sessions a week. The fastest way to learn the main lifts.',
-    why: 'Every session trains your whole body, so each muscle gets hit three times a week instead of once. Fewer exercises to learn, and the ones you do repeat, which is how the movement becomes automatic.',
+    split:
+      'Every session trains the whole body: a squat, a push, a pull, a hinge and some core work, three times a week. Each muscle is trained often instead of once, and you repeat the same few movements until they feel natural.',
+    suits: 'A true beginner. This is the one to pick for your first three to six months.',
+    suitsShort: 'First three to six months of training',
+    sessionLook:
+      'Every session looks roughly the same shape - squat, press, pull, hinge, core - with the order changed, so nothing is ever completely new.',
     session: '45-60 min',
     focus: ['Full body'],
     week: [1, 0, 2, 0, 3, 0, 0],
@@ -618,7 +623,12 @@ export const PROGRAMS = [
     short: 'PPL',
     level: 'Intermediate',
     tagline: 'Six days, two rounds: push one day, pull the next, then legs.',
-    why: 'Every muscle is trained twice a week while each session only asks your body to do one job. It is the split most people at a commercial gym follow, and it is easy to remember.',
+    split:
+      'Push days train chest, shoulders and triceps. Pull days train back and biceps. Leg days train quads, hamstrings and calves. Muscles that work together are trained together, so each group gets a full session and then rests while the others work.',
+    suits: 'Someone with a few months of training behind them who can get to the gym most days.',
+    suitsShort: 'A few months in, can train most days',
+    sessionLook:
+      'Each session hits one pattern of movement - push, then pull, then legs - and the whole thing runs twice in a week, so everything is trained twice.',
     session: '60-75 min',
     focus: ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms'],
     week: [1, 2, 3, 4, 5, 6, 0],
@@ -701,7 +711,12 @@ export const PROGRAMS = [
     short: 'U/L',
     level: 'Beginner',
     tagline: 'Four days: one heavy upper and lower, one lighter round of each.',
-    why: 'Half the body per session means less time in the gym than a full-body day and more practice per muscle than a body-part split. It is the usual next step after a full-body program.',
+    split:
+      'Two upper-body days and two lower-body days, alternating through the week. Each half of the body is trained twice, with fewer exercises per session than a full-body day and more sets for each muscle.',
+    suits: 'A true beginner, or someone finishing a full-body program who wants more work per muscle.',
+    suitsShort: 'Beginners, or after a full-body program',
+    sessionLook:
+      'Four days a week: a heavier upper day and a heavier lower day, then a lighter upper and a lighter lower day.',
     session: '55-70 min',
     focus: ['Chest', 'Back', 'Legs', 'Shoulders'],
     week: [1, 2, 0, 3, 4, 0, 0],
@@ -762,7 +777,12 @@ export const PROGRAMS = [
     short: 'A/P',
     level: 'Intermediate',
     tagline: 'Four days split by what the muscle does: front of the body, then back.',
-    why: 'Instead of upper and lower, each day pairs a squat with a press and a hinge with a pull. Your back gets a full day of its own rather than a few sets at the end of a session.',
+    split:
+      'The week is split by what the muscle does rather than where it sits. One day trains the front of the body - squatting and pressing - and the next trains the back - hinging and pulling. Your back gets a whole session instead of the last few sets of an upper day.',
+    suits: 'Someone with a few months behind them who wants more direct back work.',
+    suitsShort: 'A few months in, wants more back work',
+    sessionLook:
+      'Four days a week, alternating front and back, so each pattern of movement comes up twice.',
     session: '60-70 min',
     focus: ['Quads', 'Chest', 'Back', 'Hamstrings', 'Shoulders'],
     week: [1, 2, 0, 3, 4, 0, 0],
@@ -823,7 +843,12 @@ export const PROGRAMS = [
     short: 'ARN',
     level: 'Advanced',
     tagline: 'Chest and back together, then shoulders and arms, then legs. Twice.',
-    why: 'Arnold trained chest and back in the same session, then shoulders and arms, then legs, and repeated the whole thing. It is a lot of volume, so it suits someone who has trained for a while.',
+    split:
+      'Chest and back share a session, shoulders and arms share the next, then legs on their own, then the whole round repeats. Pairing a push with a pull on the same day keeps you moving between sets instead of standing around.',
+    suits: 'Someone experienced, with a year or more of steady training. The amount of work per week is high.',
+    suitsShort: 'A year or more of steady training',
+    sessionLook:
+      'Six days a week at roughly an hour and a quarter, with two sessions for every body part.',
     session: '75-90 min',
     focus: ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs'],
     week: [1, 2, 3, 4, 5, 6, 0],
@@ -907,7 +932,12 @@ export const PROGRAMS = [
     short: 'BPS',
     level: 'Intermediate',
     tagline: 'One muscle group a day: chest, back, shoulders, arms, legs.',
-    why: 'The classic gym week. One body part a day means you can put everything into it, and it is the easiest split to remember when you are new to the machines.',
+    split:
+      'One muscle group per day: chest, back, shoulders, arms, then legs. Each muscle gets a whole session to itself and then close to a week to recover before it comes round again.',
+    suits: 'Someone with a few months behind them who likes one clear job per session.',
+    suitsShort: 'A few months in, one body part a day',
+    sessionLook:
+      'Five days a week, one body part a day, about an hour each, with the whole week planned around the exercises you actually enjoy.',
     session: '60-75 min',
     focus: ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs'],
     week: [1, 2, 0, 3, 4, 5, 0],

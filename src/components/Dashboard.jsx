@@ -1,8 +1,6 @@
 import StatsCard from './StatsCard.jsx'
-import DashboardProgramCard from './DashboardProgramCard.jsx'
 import { globalStats, dayStatus } from '../utils/helpers.js'
 import { useT } from '../i18n/index.jsx'
-import { hasOwnPlan } from '../lib/programPlan.js'
 
 const HERO_IMG = '/hero-lifter-new.jpg'
 const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
@@ -30,8 +28,6 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) 
           </button>
         </div>
       </div>
-
-      {!hasOwnPlan(days) && <DashboardProgramCard onNavigate={onNavigate} />}
 
       <div className="stat-grid stat-row">
         <StatsCard icon="bi-calendar3" value={stats.totalDays} label={t('dashboard.statDays')} />

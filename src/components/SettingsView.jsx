@@ -4,7 +4,17 @@ import { normaliseWorkoutData } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
 import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
 
-export default function SettingsView({ days, replaceAll, loadLatest, resetToDefault, onToast, userEmail, onSignOut }) {
+export default function SettingsView({
+  days,
+  replaceAll,
+  loadLatest,
+  resetToDefault,
+  onToast,
+  userEmail,
+  onSignOut,
+  appliedProgram,
+  onOpenPrograms,
+}) {
   const { t, lang, setLang } = useT()
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -140,6 +150,22 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="settings-row">
+          <div>
+            <h4>Training program</h4>
+            <p>
+              {appliedProgram
+                ? `You are following ${appliedProgram.name}. Switch to a different split, or leave this one and go back to an empty week.`
+                : 'Six ready-made splits - Push Pull Legs, Upper/Lower, Arnold Split and more - each with the whole week already written out.'}
+            </p>
+          </div>
+          <button className="btn btn-outline" onClick={onOpenPrograms}>
+            <i className="bi bi-collection"></i> {appliedProgram ? 'Change program' : 'Browse programs'}
+          </button>
         </div>
       </div>
 
