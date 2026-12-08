@@ -501,7 +501,7 @@ a { color: inherit; }
   animation: toastIn .2s ease;
 }
 
-.footer-brand { text-align: center; color: var(--text-dim); font-size: 10px; letter-spacing: .18em; font-weight: 600; opacity: .6; padding: 30px 0 10px; line-height: 1.8; }
+.footer-brand { text-align: center; color: var(--text-dim); font-size: 10px; letter-spacing: .18em; font-weight: 600; opacity: .6; padding: 30px 0 10px; line-height: 1.8; direction: ltr; unicode-bidi: isolate; }
 
 .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
 .section-head h3 { font-family: var(--font-display); font-size: 24px; margin: 0; letter-spacing: 0.5px; }
