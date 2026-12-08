@@ -638,6 +638,9 @@ a { color: inherit; }
 
 [dir="rtl"] .chevron,
 [dir="rtl"] .bi-arrow-right { transform: scaleX(-1); }
+/* A block that stays English keeps its own arrows pointing the English way. */
+[dir="rtl"] [dir="ltr"] .chevron,
+[dir="rtl"] [dir="ltr"] .bi-arrow-right { transform: none; }
 [dir="rtl"] .sidebar { border-right: none; border-left: 1px solid var(--border); }
 /* The hero photo keeps its dark side on the left, so the copy stays there and
    only its text alignment turns around. */

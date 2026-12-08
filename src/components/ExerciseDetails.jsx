@@ -43,6 +43,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
     <div className="modal-overlay ex-detail-overlay" onClick={onClose}>
       <div
         className="ex-detail"
+        dir="ltr"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ex-detail-title"
