@@ -1,14 +1,15 @@
 import StatsCard from './StatsCard.jsx'
 import { globalStats, dayStats, dayStatus } from '../utils/helpers.js'
 
-const HERO_IMG = 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1600&q=70'
+const HERO_IMG = '/hero-lifter-new.jpg'
+const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
 
 export default function Dashboard({ days, onNavigate, onSelectDay }) {
   const stats = globalStats(days)
 
   return (
     <div>
-      <div className="hero" style={{ '--hero-img': `url(${HERO_IMG})` }}>
+      <div className="hero" style={{ '--hero-img': `url(${HERO_IMG})`, '--hero-img-desk': `url(${HERO_IMG_DESK})` }}>
         <div>
           <div className="hero-eyebrow">Workout Program</div>
           <h1 className="hero-title">BUILD YOUR<br /><em>STRONGER SELF</em></h1>
@@ -19,7 +20,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay }) {
         </div>
       </div>
 
-      <div className="stat-grid">
+      <div className="stat-grid stat-row">
         <StatsCard icon="bi-calendar3" value={stats.totalDays} label="Total Days" />
         <StatsCard icon="bi-list-check" value={stats.totalExercises} label="Total Exercises" />
         <StatsCard icon="bi-stack" value={stats.totalSets} label="Total Sets" />
