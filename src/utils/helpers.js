@@ -12,7 +12,7 @@ export function defaultDays() {
   }))
 }
 
-export function newExercise(name = 'New Exercise') {
+export function newExercise(name = '') {
   return {
     id: makeId('exercise'),
     name,
@@ -30,6 +30,14 @@ export function newSet(index) {
     reps: '',
     notes: ''
   }
+}
+
+// A day's status comes from its exercises, not from the stored `status` field.
+export function dayStatus(day) {
+  const exercises = day.exercises || []
+  const done = exercises.filter((ex) => ex.completed).length
+  if (done === 0) return 'not-started'
+  return done === exercises.length ? 'completed' : 'in-progress'
 }
 
 export function dayStats(day) {
@@ -52,7 +60,7 @@ export function globalStats(days) {
     const s = dayStats(day)
     totalExercises += s.totalExercises
     totalSets += s.totalSets
-    if (day.status === 'completed') completedDays += 1
+    if (dayStatus(day) === 'completed') completedDays += 1
     day.exercises?.forEach((ex) => {
       ex.sets?.forEach((set) => {
         if (set.weight !== '' && set.weight !== null && !Number.isNaN(Number(set.weight))) {
@@ -152,7 +160,7 @@ export function normaliseWorkoutData(raw) {
 
       const exercise = {
         id: takeId(rawExercise.id, 'exercise', exerciseIds),
-        name: asText(rawExercise.name, `Exercise ${exerciseIndex + 1}`),
+        name: asText(rawExercise.name, `Exercise ${exerciseIndex + 1}`).trim() || `Exercise ${exerciseIndex + 1}`,
         description: asText(rawExercise.description),
         completed: rawExercise.completed === true,
         sets: [],
