@@ -32,7 +32,7 @@ export default function App() {
 
       <main className="main-content">
         {page === 'dashboard' && (
-          <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} activeDayId={activeDayId} />
+          <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} />
         )}
 
         {(page === 'plan') && (
