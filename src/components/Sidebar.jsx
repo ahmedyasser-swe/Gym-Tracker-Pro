@@ -24,11 +24,6 @@ export default function Sidebar({ active, onNavigate }) {
           <span className="nav-label">{item.label}</span>
         </button>
       ))}
-
-      <div className="sidebar-footer">
-        <b>Ahmed Yasser</b><br />
-        © 2026 All Rights Reserved.
-      </div>
     </nav>
   )
 }

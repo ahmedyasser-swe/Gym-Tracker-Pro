@@ -55,7 +55,7 @@ export default function App() {
 
         <div className="footer-brand">
           <b>Ahmed Yasser</b><br />
-          © 2026 Ahmed Yasser — All Rights Reserved.
+          © 2026 All Rights Reserved.
         </div>
       </main>
 
