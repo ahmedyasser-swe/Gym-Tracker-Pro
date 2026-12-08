@@ -40,7 +40,6 @@ export default function SetRow({ set, index, onChange, onRemove }) {
         <input
           className="set-input notes"
           type="text"
-          placeholder="Optional"
           value={set.notes}
           onChange={(e) => onChange({ ...set, notes: e.target.value })}
           aria-label={`Set ${index + 1} notes`}
