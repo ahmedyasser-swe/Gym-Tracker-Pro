@@ -141,8 +141,6 @@ a { color: inherit; }
   .nav-item i { font-size: 19px; }
 }
 
-.sidebar-footer { margin-top: auto; padding: 14px 10px; font-size: 11px; color: var(--text-dim); line-height: 1.6; }
-@media (max-width: 900px) { .sidebar-footer { display: none; } }
 
 .main-content { padding: 28px 32px 100px; max-width: 1200px; }
 @media (max-width: 900px) { .main-content { padding: 20px 16px 90px; } }
