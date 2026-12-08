@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../i18n/index.jsx'
 
 /**
  * Sign in / create account. Shown whenever nobody is signed in, because the
@@ -6,6 +7,7 @@ import { useState } from 'react'
  * land on create account; signing in is the small link underneath.
  */
 export default function AuthScreen({ onSignIn, onSignUp }) {
+  const { t } = useT()
   const [mode, setMode] = useState('signup')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -29,12 +31,12 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
         return
       }
       if (result?.needsConfirmation) {
-        setNotice('Account created. Check your email for the confirmation link, then sign in here.')
+        setNotice(t('auth.createdCheck'))
         setMode('signin')
         setPassword('')
       }
     } catch (err) {
-      setError(err?.message || 'Something went wrong. Try again.')
+      setError(err?.message || t('auth.genericError'))
     } finally {
       setBusy(false)
     }
@@ -55,18 +57,16 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
           <div className="brand-text">IRON <span>TRACK</span></div>
         </div>
 
-        <div className="auth-eyebrow">Your account</div>
-        <h1 className="auth-title">{isSignIn ? 'WELCOME' : 'CREATE YOUR ACCOUNT'}</h1>
+        <div className="auth-eyebrow">{t('auth.eyebrow')}</div>
+        <h1 className="auth-title">{isSignIn ? t('auth.welcomeTitle') : t('auth.createTitle')}</h1>
         <p className="auth-sub">
-          {isSignIn
-            ? 'Sign in to load your program and keep every set you log.'
-            : 'One account keeps your program on every device you train with.'}
+          {isSignIn ? t('auth.signinSub') : t('auth.createSub')}
         </p>
 
         <form className="auth-form" onSubmit={submit}>
           {!isSignIn && (
             <label className="auth-field">
-              <span>Name</span>
+              <span>{t('auth.name')}</span>
               <input
                 className="auth-input"
                 type="text"
@@ -79,7 +79,7 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
           )}
 
           <label className="auth-field">
-            <span>Email</span>
+            <span>{t('auth.email')}</span>
             <input
               className="auth-input"
               type="email"
@@ -92,7 +92,7 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
           </label>
 
           <label className="auth-field">
-            <span>Password</span>
+            <span>{t('auth.password')}</span>
             <div className="auth-password">
               <input
                 className="auth-input"
@@ -107,9 +107,9 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
                 className="auth-eye"
                 type="button"
                 onClick={() => setShowPassword((shown) => !shown)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 aria-pressed={showPassword}
-                title={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
               >
                 <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`} aria-hidden="true"></i>
               </button>
@@ -130,14 +130,14 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
           )}
 
           <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
-            {busy ? 'Working...' : isSignIn ? 'Sign in' : 'Create account'}
+            {busy ? t('auth.working') : isSignIn ? t('auth.signIn') : t('auth.create')}
           </button>
         </form>
 
         <p className="auth-switch">
-          {isSignIn ? 'No account yet?' : 'Already have an account?'}{' '}
+          {isSignIn ? t('auth.needAccount') : t('auth.haveAccount')}{' '}
           <button type="button" onClick={switchMode}>
-            {isSignIn ? 'Create one' : 'Sign in'}
+            {isSignIn ? t('auth.createLink') : t('auth.signInLink')}
           </button>
         </p>
       </div>

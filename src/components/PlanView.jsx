@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import DayCard from './DayCard.jsx'
 import { makeId, dayStatus } from '../utils/helpers.js'
+import { useT } from '../i18n/index.jsx'
 
 export default function PlanView({ days, setDays, activeDayId, setActiveDayId, onToast }) {
+  const { t } = useT()
+
   useEffect(() => {
     if (!activeDayId && days.length > 0) setActiveDayId(days[0].id)
   }, [days, activeDayId, setActiveDayId])
@@ -20,7 +23,7 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
     }
     setDays([...days, newDay])
     setActiveDayId(newDay.id)
-    onToast('Day added')
+    onToast(t('plan.dayAdded'))
   }
 
   const updateDay = (updated) => {
@@ -37,10 +40,10 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
     return (
       <div className="empty-state">
         <i className="bi bi-calendar-plus"></i>
-        <h4>No Days Yet</h4>
-        <p>Add your first training day to start building your program.</p>
+        <h4>{t('plan.emptyTitle')}</h4>
+        <p>{t('plan.emptyBody')}</p>
         <button className="btn btn-primary" style={{ marginTop: 14 }} onClick={addDay}>
-          <i className="bi bi-plus-lg"></i> Add Day
+          <i className="bi bi-plus-lg"></i> {t('plan.addDay')}
         </button>
       </div>
     )
@@ -48,8 +51,8 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
 
   return (
     <div>
-      <h1 className="page-title">Workout Plan</h1>
-      <p className="page-subtitle">Your weekly training program — fully customizable.</p>
+      <h1 className="page-title">{t('plan.title')}</h1>
+      <p className="page-subtitle">{t('plan.subtitle')}</p>
 
       <div className="day-nav">
         {days.map((day) => (
@@ -63,7 +66,7 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
           </button>
         ))}
         <button className="day-pill day-pill-add" onClick={addDay}>
-          <i className="bi bi-plus-lg"></i> Add Day
+          <i className="bi bi-plus-lg"></i> {t('plan.addDay')}
         </button>
       </div>
 

@@ -1,13 +1,17 @@
+import { useT } from '../i18n/index.jsx'
+
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'bi-grid-1x2-fill' },
-  { id: 'plan', label: 'Workout Plan', icon: 'bi-calendar-week-fill' },
-  { id: 'exercises', label: 'Exercises', icon: 'bi-search' },
-  { id: 'settings', label: 'Settings', icon: 'bi-gear-fill' },
+  { id: 'dashboard', key: 'nav.dashboard', icon: 'bi-grid-1x2-fill' },
+  { id: 'plan', key: 'nav.plan', icon: 'bi-calendar-week-fill' },
+  { id: 'exercises', key: 'nav.exercises', icon: 'bi-search' },
+  { id: 'settings', key: 'nav.settings', icon: 'bi-gear-fill' },
 ]
 
 export default function Sidebar({ active, onNavigate }) {
+  const { t } = useT()
+
   return (
-    <nav className="sidebar" aria-label="Main navigation">
+    <nav className="sidebar" aria-label={t('nav.aria')}>
       <div className="brand">
         <div className="brand-mark"><i className="bi bi-lightning-charge-fill"></i></div>
         <div className="brand-text">IRON <span>TRACK</span></div>
@@ -21,7 +25,7 @@ export default function Sidebar({ active, onNavigate }) {
           aria-current={active === item.id ? 'page' : undefined}
         >
           <i className={`bi ${item.icon}`}></i>
-          <span className="nav-label">{item.label}</span>
+          <span className="nav-label">{t(item.key)}</span>
         </button>
       ))}
     </nav>

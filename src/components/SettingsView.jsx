@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
+import { LANGUAGES, useT } from '../i18n/index.jsx'
 
 export default function SettingsView({ days, replaceAll, loadLatest, resetToDefault, onToast, userEmail, onSignOut }) {
+  const { t, lang, setLang } = useT()
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
@@ -29,9 +31,9 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
     URL.revokeObjectURL(url)
 
     if (fromAccount) {
-      onToast('Workout exported from your account')
+      onToast(t('settings.exportToast'))
     } else {
-      onToast('Account could not be reached, so the copy on this screen was exported', 'error')
+      onToast(t('settings.exportFallback'), 'error')
     }
   }
 
@@ -95,9 +97,9 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
     setBusy(true)
     try {
       await resetToDefault()
-      onToast('Workout data reset')
+      onToast(t('settings.resetToast'))
     } catch (err) {
-      onToast(`Reset failed: ${err.message}`, 'error')
+      onToast(t('settings.resetFailed', { message: err.message }), 'error')
     } finally {
       setBusy(false)
     }
@@ -105,39 +107,59 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
 
   return (
     <div>
-      <h1 className="page-title">Settings</h1>
-      <p className="page-subtitle">Manage your account and data.</p>
+      <h1 className="page-title">{t('settings.title')}</h1>
+      <p className="page-subtitle">{t('settings.subtitle')}</p>
 
       <div className="card">
         <div className="settings-row">
           <div>
-            <h4>Account</h4>
-            <p>Signed in as {userEmail || 'your account'}. Your program is saved to this account, so it follows you to any device.</p>
+            <h4>{t('settings.account')}</h4>
+            <p>{t('settings.signedInAs', { email: userEmail || 'your account' })}</p>
           </div>
           <button className="btn btn-outline" onClick={() => setConfirmSignOut(true)}>
-            <i className="bi bi-box-arrow-right"></i> Sign out
+            <i className="bi bi-box-arrow-right"></i> {t('settings.signOut')}
           </button>
+        </div>
+
+        <div className="settings-row">
+          <div>
+            <h4>{t('settings.language')}</h4>
+            <p>{t('settings.languageCopy')}</p>
+          </div>
+          <div className="lang-switch" role="group" aria-label={t('settings.language')}>
+            {LANGUAGES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`chip ${lang === item.id ? 'active' : ''}`}
+                onClick={() => setLang(item.id)}
+                aria-pressed={lang === item.id}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       <div className="card">
         <div className="settings-row">
           <div>
-            <h4>Export Workout</h4>
-            <p>Download your full program — days, exercises, and sets — as a JSON file.</p>
+            <h4>{t('settings.exportTitle')}</h4>
+            <p>{t('settings.exportCopy')}</p>
           </div>
           <button className="btn btn-outline" onClick={exportData} disabled={busy}>
-            <i className="bi bi-download"></i> Export
+            <i className="bi bi-download"></i> {t('settings.export')}
           </button>
         </div>
 
         <div className="settings-row">
           <div>
-            <h4>Import Workout</h4>
-            <p>Restore a previously exported JSON backup. This replaces your current program.</p>
+            <h4>{t('settings.importTitle')}</h4>
+            <p>{t('settings.importCopy')}</p>
           </div>
           <button className="btn btn-outline" onClick={triggerImport} disabled={busy}>
-            <i className="bi bi-upload"></i> Import
+            <i className="bi bi-upload"></i> {t('settings.import')}
           </button>
           <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleImport} />
         </div>
@@ -146,7 +168,7 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
           <div className="import-alert error" role="alert">
             <i className="bi bi-exclamation-triangle-fill"></i>
             <div>
-              <strong>Import failed</strong>
+              <strong>{t('settings.importFailed')}</strong>
               <p>{importError}</p>
             </div>
           </div>
@@ -156,7 +178,7 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
           <div className="import-alert notice" role="status">
             <i className="bi bi-info-circle-fill"></i>
             <div>
-              <strong>Import complete</strong>
+              <strong>{t('settings.importComplete')}</strong>
               <p>{importNotice}</p>
             </div>
           </div>
@@ -164,20 +186,20 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
 
         <div className="settings-row">
           <div>
-            <h4>Reset All Workout Data</h4>
-            <p>Wipes every day, exercise, and set back to the default 7-day empty program. This cannot be undone.</p>
+            <h4>{t('settings.resetTitle')}</h4>
+            <p>{t('settings.resetCopy')}</p>
           </div>
           <button className="btn btn-danger" onClick={() => setConfirmReset(true)} disabled={busy}>
-            <i className="bi bi-arrow-counterclockwise"></i> Reset
+            <i className="bi bi-arrow-counterclockwise"></i> {t('settings.reset')}
           </button>
         </div>
       </div>
 
       {confirmSignOut && (
         <Modal
-          title="Do you want to sign out?"
-          message="Your program stays saved in your account, and you can sign back in any time."
-          confirmLabel="Sign out"
+          title={t('settings.signOutTitle')}
+          message={t('settings.signOutMessage')}
+          confirmLabel={t('settings.signOut')}
           danger={false}
           onConfirm={() => {
             setConfirmSignOut(false)
@@ -189,9 +211,9 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
 
       {confirmReset && (
         <Modal
-          title="Reset everything?"
-          message="This will permanently delete all your days, exercises, and sets from your account, and restore the default 7-day program. This action cannot be undone."
-          confirmLabel="Yes, Reset"
+          title={t('settings.resetModalTitle')}
+          message={t('settings.resetMessage')}
+          confirmLabel={t('settings.resetConfirm')}
           onConfirm={handleReset}
           onCancel={() => setConfirmReset(false)}
         />

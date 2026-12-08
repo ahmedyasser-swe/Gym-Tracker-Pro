@@ -1,43 +1,45 @@
 import StatsCard from './StatsCard.jsx'
 import { globalStats, dayStatus } from '../utils/helpers.js'
+import { useT } from '../i18n/index.jsx'
 
 const HERO_IMG = '/hero-lifter-new.jpg'
 const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
 
 export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) {
+  const { t } = useT()
   const stats = globalStats(days)
 
   return (
     <div>
       {firstName && (
         <div className="dash-greeting">
-          <span className="dash-greeting-hello">Welcome</span>
+          <span className="dash-greeting-hello">{t('dashboard.greeting')}</span>
           <span className="dash-greeting-name">{firstName}</span>
         </div>
       )}
 
       <div className="hero" style={{ '--hero-img': `url(${HERO_IMG})`, '--hero-img-desk': `url(${HERO_IMG_DESK})` }}>
         <div>
-          <div className="hero-eyebrow">Workout Program</div>
-          <h1 className="hero-title">BUILD YOUR<br /><em>STRONGER SELF</em></h1>
-          <p className="hero-copy">Plan your workouts. Track every set. Record every kilogram.</p>
+          <div className="hero-eyebrow">{t('dashboard.heroEyebrow')}</div>
+          <h1 className="hero-title">{t('dashboard.heroTitleTop')}<br /><em>{t('dashboard.heroTitleAccent')}</em></h1>
+          <p className="hero-copy">{t('dashboard.heroCopy')}</p>
           <button className="btn btn-primary" onClick={() => onNavigate('plan')}>
-            <i className="bi bi-play-fill"></i> Start Workout
+            <i className="bi bi-play-fill"></i> {t('dashboard.start')}
           </button>
         </div>
       </div>
 
       <div className="stat-grid stat-row">
-        <StatsCard icon="bi-calendar3" value={stats.totalDays} label="Total Days" />
-        <StatsCard icon="bi-list-check" value={stats.totalExercises} label="Total Exercises" />
-        <StatsCard icon="bi-stack" value={stats.totalSets} label="Total Sets" />
-        <StatsCard icon="bi-graph-up-arrow" value={`${stats.workoutCompletion}%`} label="Workout Completion" />
+        <StatsCard icon="bi-calendar3" value={stats.totalDays} label={t('dashboard.statDays')} />
+        <StatsCard icon="bi-list-check" value={stats.totalExercises} label={t('dashboard.statExercises')} />
+        <StatsCard icon="bi-stack" value={stats.totalSets} label={t('dashboard.statSets')} />
+        <StatsCard icon="bi-graph-up-arrow" value={`${stats.workoutCompletion}%`} label={t('dashboard.statCompletion')} />
       </div>
 
       <div className="section-head">
-        <h3>Your Week</h3>
+        <h3>{t('dashboard.week')}</h3>
         <button className="btn btn-sm btn-outline" onClick={() => onNavigate('plan')}>
-          View full plan <i className="bi bi-arrow-right"></i>
+          {t('dashboard.viewPlan')} <i className="bi bi-arrow-right"></i>
         </button>
       </div>
 
@@ -49,7 +51,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) 
             onClick={() => { onSelectDay(day.id); onNavigate('plan') }}
           >
             {day.name}
-            {day.isRest && <span style={{ opacity: 0.6, fontWeight: 500 }}>· Rest</span>}
+            {day.isRest && <span style={{ opacity: 0.6, fontWeight: 500 }}>{t('dashboard.restSuffix')}</span>}
           </button>
         ))}
       </div>

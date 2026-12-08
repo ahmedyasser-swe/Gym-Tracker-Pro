@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import SetRow from './SetRow.jsx'
 import { newSet } from '../utils/helpers.js'
+import { useT } from '../i18n/index.jsx'
 
 export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, onDelete, onToast }) {
+  const { t } = useT()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const update = (patch) => onUpdate({ ...exercise, ...patch })
@@ -10,7 +12,7 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
   const addSet = () => {
     const sets = [...exercise.sets, newSet(exercise.sets.length)]
     update({ sets })
-    onToast('Set added')
+    onToast(t('exercise.setAdded'))
   }
 
   const updateSet = (id, newValues) => {
@@ -23,6 +25,10 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
 
   const toggleComplete = () => update({ completed: !exercise.completed })
 
+  const setCount = exercise.sets.length === 1
+    ? t('exercise.setCountOne')
+    : t('exercise.setCount', { count: exercise.sets.length })
+
   return (
     <div className="exercise-card">
       <div className="exercise-head">
@@ -33,25 +39,25 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
             autoFocus={autoFocus}
             value={exercise.name}
             onChange={(e) => update({ name: e.target.value })}
-            aria-label="Exercise name"
-            placeholder="Exercise name"
+            aria-label={t('exercise.nameAria')}
+            placeholder={t('exercise.namePlaceholder')}
           />
           <button
             className={`exercise-check ${exercise.completed ? 'done' : ''}`}
             onClick={toggleComplete}
-            aria-label={exercise.completed ? 'Mark exercise incomplete' : 'Mark exercise complete'}
-            title={exercise.completed ? 'Completed' : 'Mark complete'}
+            aria-label={exercise.completed ? t('exercise.markIncomplete') : t('exercise.markComplete')}
+            title={exercise.completed ? t('exercise.completed') : t('exercise.markComplete')}
           >
             <i className="bi bi-check-lg"></i>
           </button>
         </div>
         {confirmDelete ? (
           <div style={{ display: 'flex', gap: 6 }}>
-            <button className="btn btn-sm btn-danger" onClick={() => { onDelete(); onToast('Exercise deleted') }}>Confirm</button>
-            <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDelete(false)}>Cancel</button>
+            <button className="btn btn-sm btn-danger" onClick={() => { onDelete(); onToast(t('exercise.deleted')) }}>{t('exercise.confirm')}</button>
+            <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDelete(false)}>{t('day.cancel')}</button>
           </div>
         ) : (
-          <button className="btn btn-icon btn-ghost" onClick={() => setConfirmDelete(true)} aria-label="Delete exercise" title="Delete exercise">
+          <button className="btn btn-icon btn-ghost" onClick={() => setConfirmDelete(true)} aria-label={t('exercise.delete')} title={t('exercise.delete')}>
             <i className="bi bi-trash3"></i>
           </button>
         )}
@@ -60,13 +66,13 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
       <textarea
         className="exercise-desc-input"
         rows={1}
-        placeholder="Add a description (muscle group, cues, tempo)..."
+        placeholder={t('exercise.descPlaceholder')}
         value={exercise.description}
         onChange={(e) => update({ description: e.target.value })}
-        aria-label="Exercise description"
+        aria-label={t('exercise.descAria')}
       />
 
-      {exercise.sets.length > 0 && <div className="sets-label">SETS</div>}
+      {exercise.sets.length > 0 && <div className="sets-label">{t('exercise.setsLabel')}</div>}
 
       {exercise.sets.map((set, i) => (
         <SetRow
@@ -80,11 +86,9 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
 
       <div className="exercise-footer">
         <button className="btn btn-sm btn-outline" onClick={addSet}>
-          <i className="bi bi-plus-lg"></i> Add Set
+          <i className="bi bi-plus-lg"></i> {t('exercise.addSet')}
         </button>
-        <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>
-          {exercise.sets.length} set{exercise.sets.length !== 1 ? 's' : ''}
-        </span>
+        <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>{setCount}</span>
       </div>
     </div>
   )

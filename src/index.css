@@ -623,3 +623,54 @@ a { color: inherit; }
 }
 .dash-greeting-hello { color: var(--red); }
 .dash-greeting-name { color: var(--text); }
+
+/* ---------- Language and direction ---------- */
+.lang-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+
+[dir="rtl"] .chevron,
+[dir="rtl"] .bi-arrow-right { transform: scaleX(-1); }
+[dir="rtl"] .sidebar { border-right: none; border-left: 1px solid var(--border); }
+/* The hero photo keeps its dark side on the left, so the copy stays there and
+   only its text alignment turns around. */
+[dir="rtl"] .hero { flex-direction: row-reverse; }
+[dir="rtl"] .hero > div { text-align: right; }
+[dir="rtl"] .rest-card { text-align: right; }
+@media (max-width: 900px) {
+  /* Narrower copy block on a phone so the Arabic lines stay off the athlete. */
+  [dir="rtl"] .hero > div { max-width: 40%; }
+}
+[dir="rtl"] .toast-stack { right: auto; left: 20px; }
+[dir="rtl"] .toast { border-left: none; border-right: 3px solid var(--green); }
+[dir="rtl"] .toast.error { border-right-color: var(--red); }
+[dir="rtl"] .set-field label { left: auto; right: 8px; }
+[dir="rtl"] .auth-password .auth-input { padding-right: 14px; padding-left: 44px; }
+[dir="rtl"] .auth-eye { right: auto; left: 5px; }
+[dir="rtl"] .saved-badge { right: auto; left: 20px; }
+
+/* Arabic has no Bebas Neue, so headings fall back to Cairo at a size that
+   matches the weight of the display face. */
+html[lang="ar"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+html[lang="ar"] .hero-title,
+html[lang="ar"] .page-title,
+html[lang="ar"] .auth-title,
+html[lang="ar"] .dash-greeting,
+html[lang="ar"] .section-head h3,
+html[lang="ar"] .modal-box h3,
+html[lang="ar"] .stat-value,
+html[lang="ar"] .empty-state h4,
+html[lang="ar"] .rest-banner h4,
+html[lang="ar"] .day-name-input {
+  font-family: 'Cairo', 'Bebas Neue', sans-serif;
+  letter-spacing: 0;
+  font-weight: 800;
+}
+html[lang="ar"] .hero-title { font-size: clamp(26px, 3.2vw, 42px); line-height: 1.25; }
+html[lang="ar"] .page-title { font-size: 32px; line-height: 1.3; }
+html[lang="ar"] .auth-title { font-size: 26px; line-height: 1.35; }
+html[lang="ar"] .dash-greeting { font-size: 24px; }
+html[lang="ar"] .section-head h3 { font-size: 21px; }
+html[lang="ar"] .hero-eyebrow,
+html[lang="ar"] .auth-eyebrow,
+html[lang="ar"] .rest-eyebrow,
+html[lang="ar"] .sets-label { letter-spacing: 0; }
+html[lang="ar"] .exercise-name-input { font-weight: 700; }
