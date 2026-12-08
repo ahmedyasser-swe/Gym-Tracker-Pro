@@ -199,6 +199,25 @@ a { color: inherit; }
 .hero-title { font-size: clamp(40px, 4.4vw, 62px); }
 .hero-copy { color: #d9d9dc; max-width: 480px; margin: 0 0 18px; font-size: 15px; }
 
+/* Start Workout keeps the primary weight; the programs button sits beside it
+   as a quieter outline that still reads over the photo. */
+.hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hero-actions .btn-outline {
+  background: rgba(10, 10, 12, 0.55);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f2f3f5;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.hero-actions .btn-outline:hover { border-color: var(--red); color: #fff; background: rgba(10, 10, 12, 0.7); }
+
+/* On phones the hero column is too narrow for both buttons in one row, so the
+   programs button drops under Start Workout at the same width. */
+@media (max-width: 900px) {
+  .hero-actions { flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
+  .hero-actions .btn { justify-content: center; }
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; gap: 8px;

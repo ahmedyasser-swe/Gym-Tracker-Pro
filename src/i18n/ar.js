@@ -13,6 +13,7 @@ const ar = {
   'dashboard.heroTitleAccent': 'نسختك الأقوى',
   'dashboard.heroCopy': 'خطّط لتمارينك. سجّل كل مجموعة. احفظ كل كيلوغرام.',
   'dashboard.start': 'ابدأ التمرين',
+  'dashboard.programs': 'برامج جاهزة',
   'dashboard.statDays': 'إجمالي الأيام',
   'dashboard.statExercises': 'إجمالي التمارين',
   'dashboard.statSets': 'إجمالي المجموعات',

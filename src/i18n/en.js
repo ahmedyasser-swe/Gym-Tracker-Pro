@@ -13,6 +13,7 @@ const en = {
   'dashboard.heroTitleAccent': 'STRONGER SELF',
   'dashboard.heroCopy': 'Plan your workouts. Track every set. Record every kilogram.',
   'dashboard.start': 'Start Workout',
+  'dashboard.programs': 'Programs',
   'dashboard.statDays': 'Total Days',
   'dashboard.statExercises': 'Total Exercises',
   'dashboard.statSets': 'Total Sets',

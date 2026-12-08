@@ -129,7 +129,7 @@ function Tracker({ session, onSignOut }) {
         ) : (
           <>
             {page === 'dashboard' && (
-              <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} firstName={firstName} />
+              <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} firstName={firstName} onOpenPrograms={() => setPage('programs')} />
             )}
 
             {(page === 'plan') && (
