@@ -10,6 +10,7 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -41,6 +42,7 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
 
   const switchMode = () => {
     setMode(isSignIn ? 'signup' : 'signin')
+    setShowPassword(false)
     setError('')
     setNotice('')
   }
@@ -91,15 +93,27 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
 
           <label className="auth-field">
             <span>Password</span>
-            <input
-              className="auth-input"
-              type="password"
-              autoComplete={isSignIn ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              minLength={6}
-              required
-            />
+            <div className="auth-password">
+              <input
+                className="auth-input"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isSignIn ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={6}
+                required
+              />
+              <button
+                className="auth-eye"
+                type="button"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`} aria-hidden="true"></i>
+              </button>
+            </div>
           </label>
 
           {error && (
