@@ -239,6 +239,7 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
           title={t('settings.signOutTitle')}
           message={t('settings.signOutMessage')}
           confirmLabel={t('settings.signOut')}
+          cancelLabel={t('common.cancel')}
           danger={false}
           onConfirm={() => {
             setConfirmSignOut(false)
@@ -253,6 +254,7 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
           title={t('settings.resetModalTitle')}
           message={t('settings.resetMessage')}
           confirmLabel={t('settings.resetConfirm')}
+          cancelLabel={t('common.cancel')}
           onConfirm={handleReset}
           onCancel={() => setConfirmReset(false)}
         />

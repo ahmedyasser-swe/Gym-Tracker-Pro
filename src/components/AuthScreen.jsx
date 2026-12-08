@@ -119,7 +119,7 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
           {error && (
             <div className="auth-alert error" role="alert">
               <i className="bi bi-exclamation-triangle-fill"></i>
-              <span>{error}</span>
+              <span>{error.startsWith('auth.') ? t(error) : error}</span>
             </div>
           )}
           {notice && (
