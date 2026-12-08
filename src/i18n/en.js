@@ -2,6 +2,7 @@
 const en = {
   'nav.dashboard': 'Dashboard',
   'nav.plan': 'Workout Plan',
+  'nav.programs': 'Programs',
   'nav.exercises': 'Exercises',
   'nav.settings': 'Settings',
   'nav.aria': 'Main navigation',

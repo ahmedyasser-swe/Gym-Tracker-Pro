@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import PlanView from './components/PlanView.jsx'
 import ExercisesView from './components/ExercisesView.jsx'
+import ProgramsView from './components/ProgramsView.jsx'
 import SettingsView from './components/SettingsView.jsx'
 import AuthScreen from './components/AuthScreen.jsx'
 import Toast from './components/Toast.jsx'
@@ -13,6 +14,14 @@ import { supabaseConfigured } from './lib/supabase.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 import { displayName } from './utils/names.js'
 import { useT } from './i18n/index.jsx'
+import { programById } from './data/programs.js'
+import {
+  buildProgramDays,
+  clearAppliedProgramId,
+  matchesProgram,
+  readAppliedProgramId,
+  saveAppliedProgramId,
+} from './lib/programPlan.js'
 
 export default function App() {
   const { session, loading, signIn, signUp, signOut } = useAuth()
@@ -63,11 +72,42 @@ function Tracker({ session, onSignOut }) {
 
   const { days, setDays, replaceAll, loadLatest, loading, error, justSaved } = useWorkoutProgram(session, pushToast)
   const firstName = displayName(firstNameFromSession(session), lang)
+  const userId = session?.user?.id || ''
+
+  // Which ready-made program the plan is following. Remembered per account, and
+  // only trusted while the plan on screen still looks like that program.
+  const [appliedId, setAppliedId] = useState(() => readAppliedProgramId(userId))
+  const appliedProgram = useMemo(() => {
+    const program = programById(appliedId)
+    return program && matchesProgram(days, program) ? program : null
+  }, [appliedId, days])
 
   const resetToDefault = async () => {
     await replaceAll(defaultDays())
     setActiveDayId(null)
+    clearAppliedProgramId(userId)
+    setAppliedId(null)
   }
+
+  // A program becomes the person's plan. The confirmation and the toast belong
+  // to whichever screen asked for it.
+  const applyProgram = useCallback(
+    async (program) => {
+      await replaceAll(buildProgramDays(program))
+      setActiveDayId(null)
+      saveAppliedProgramId(userId, program.id)
+      setAppliedId(program.id)
+    },
+    [replaceAll, setActiveDayId, userId]
+  )
+
+  // Leaving a program puts the plan back to the seven empty days it started with.
+  const leaveProgram = useCallback(async () => {
+    await replaceAll(defaultDays())
+    setActiveDayId(null)
+    clearAppliedProgramId(userId)
+    setAppliedId(null)
+  }, [replaceAll, setActiveDayId, userId])
 
   return (
     <div className="app-shell">
@@ -106,6 +146,21 @@ function Tracker({ session, onSignOut }) {
               <ExercisesView days={days} onNavigate={setPage} setActiveDayId={setActiveDayId} />
             )}
 
+            {page === 'programs' && (
+              // The programs screens are English for now, so they keep their own
+              // left-to-right flow while the rest of the app can be Arabic.
+              <div dir="ltr">
+                <ProgramsView
+                  days={days}
+                  appliedProgram={appliedProgram}
+                  onUseProgram={applyProgram}
+                  onLeaveProgram={leaveProgram}
+                  onToast={pushToast}
+                  onNavigate={setPage}
+                />
+              </div>
+            )}
+
             {page === 'settings' && (
               <SettingsView
                 days={days}
@@ -115,6 +170,8 @@ function Tracker({ session, onSignOut }) {
                 onToast={pushToast}
                 userEmail={session?.user?.email || ''}
                 onSignOut={onSignOut}
+                appliedProgram={appliedProgram}
+                onOpenPrograms={() => setPage('programs')}
               />
             )}
           </>

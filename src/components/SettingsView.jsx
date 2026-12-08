@@ -2,8 +2,19 @@ import { useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
+import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
 
-export default function SettingsView({ days, replaceAll, loadLatest, resetToDefault, onToast, userEmail, onSignOut }) {
+export default function SettingsView({
+  days,
+  replaceAll,
+  loadLatest,
+  resetToDefault,
+  onToast,
+  userEmail,
+  onSignOut,
+  appliedProgram,
+  onOpenPrograms,
+}) {
   const { t, lang, setLang } = useT()
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -144,6 +155,22 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
 
       <div className="card">
         <div className="settings-row">
+          <div dir="ltr">
+            <h4>Training program</h4>
+            <p>
+              {appliedProgram
+                ? `You are following ${appliedProgram.name}. Switch to a different split, or leave this one and go back to an empty week.`
+                : 'Six ready-made splits - Push Pull Legs, Upper/Lower, Arnold Split and more - each with the whole week already written out.'}
+            </p>
+          </div>
+          <button className="btn btn-outline" onClick={onOpenPrograms}>
+            <i className="bi bi-collection"></i> {appliedProgram ? 'Change program' : 'Browse programs'}
+          </button>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="settings-row">
           <div>
             <h4>{t('settings.exportTitle')}</h4>
             <p>{t('settings.exportCopy')}</p>
@@ -193,6 +220,20 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
             <i className="bi bi-arrow-counterclockwise"></i> {t('settings.reset')}
           </button>
         </div>
+      </div>
+
+      <div className="settings-credit" dir="ltr">
+        <i className="bi bi-info-circle" aria-hidden="true"></i>
+        <p>
+          <b>{MEDIA_CREDIT.title}.</b> {MEDIA_CREDIT.text}{' '}
+          <a href={MEDIA_CREDIT.datasetUrl} target="_blank" rel="noreferrer noopener">
+            Open Exercises Dataset
+          </a>
+          <span className="settings-credit-sep">·</span>
+          <a href={MEDIA_CREDIT.licenceUrl} target="_blank" rel="noreferrer noopener">
+            CC BY 4.0
+          </a>
+        </p>
       </div>
 
       {confirmSignOut && (

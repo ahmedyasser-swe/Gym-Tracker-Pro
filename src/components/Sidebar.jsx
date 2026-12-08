@@ -3,6 +3,7 @@ import { useT } from '../i18n/index.jsx'
 const NAV_ITEMS = [
   { id: 'dashboard', key: 'nav.dashboard', icon: 'bi-grid-1x2-fill' },
   { id: 'plan', key: 'nav.plan', icon: 'bi-calendar-week-fill' },
+  { id: 'programs', key: 'nav.programs', icon: 'bi-collection-fill' },
   { id: 'exercises', key: 'nav.exercises', icon: 'bi-search' },
   { id: 'settings', key: 'nav.settings', icon: 'bi-gear-fill' },
 ]
