@@ -1,10 +1,15 @@
 import { createClient } from '@supabase/supabase-js'
 
-// The project URL and the publishable (anon) key are read at build time from
-// Vite env vars. They are safe to ship to the browser; the service key must
-// never be used here.
-const url = import.meta.env.VITE_SUPABASE_URL
-const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+// Project settings. Both values are public by design: the URL is the project
+// address and the publishable key is the one every browser needs to talk to it.
+// They are committed so a plain build works with no setup. The VITE_ variables
+// still win when they are present, so a different project can be pointed at
+// without touching this file.
+const FALLBACK_SUPABASE_URL = 'https://mwsirdtvihdpxzydldie.supabase.co'
+const FALLBACK_SUPABASE_KEY = 'sb_publishable_R9NmkK4e76DoV39MVsxkxA_EMGIHPJN'
+
+const url = import.meta.env.VITE_SUPABASE_URL || FALLBACK_SUPABASE_URL
+const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY || FALLBACK_SUPABASE_KEY
 
 export const supabaseConfigured = Boolean(url && publishableKey)
 
