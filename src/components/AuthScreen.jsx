@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useT } from '../i18n/index.jsx'
+import { LANGUAGES, useT } from '../i18n/index.jsx'
 
 /**
  * Sign in / create account. Shown whenever nobody is signed in, because the
@@ -7,7 +7,7 @@ import { useT } from '../i18n/index.jsx'
  * land on create account; signing in is the small link underneath.
  */
 export default function AuthScreen({ onSignIn, onSignUp }) {
-  const { t } = useT()
+  const { t, lang, setLang } = useT()
   const [mode, setMode] = useState('signup')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -52,9 +52,24 @@ export default function AuthScreen({ onSignIn, onSignUp }) {
   return (
     <div className="auth-shell">
       <div className="auth-card">
-        <div className="auth-brand">
-          <div className="brand-mark"><i className="bi bi-lightning-charge-fill"></i></div>
-          <div className="brand-text">IRON <span>TRACK</span></div>
+        <div className="auth-top">
+          <div className="auth-brand">
+            <div className="brand-mark"><i className="bi bi-lightning-charge-fill"></i></div>
+            <div className="brand-text">IRON <span>TRACK</span></div>
+          </div>
+          <div className="auth-lang" role="group" aria-label={t('settings.language')}>
+            {LANGUAGES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`auth-lang-btn ${lang === item.id ? 'active' : ''}`}
+                onClick={() => setLang(item.id)}
+                aria-pressed={lang === item.id}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="auth-eyebrow">{t('auth.eyebrow')}</div>
