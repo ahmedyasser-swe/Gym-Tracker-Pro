@@ -132,7 +132,7 @@ const ar = {
   'settings.resetFailed': 'فشل الحذف: {message}',
   'settings.arabicNameTitle': 'الاسم بالعربي',
   'settings.arabicNameCopy': 'اختياري. يظهر في النسخة العربية من التطبيق بدل الاسم اللي سجلت بيه. سيبه فاضي لو عايز تكمل بالاسم الأول.',
-  'settings.arabicNamePlaceholder': 'أحمد',
+  'settings.arabicNamePlaceholder': 'مثال: أحمد',
   'settings.arabicNameSave': 'حفظ',
   'settings.arabicNameSaved': 'تم حفظ الاسم بالعربي',
   'settings.arabicNameCleared': 'تم مسح الاسم بالعربي',

@@ -132,7 +132,7 @@ const en = {
   'settings.resetFailed': 'Reset failed: {message}',
   'settings.arabicNameTitle': 'Arabic name',
   'settings.arabicNameCopy': 'Optional. Shown in the Arabic version of the app instead of the name from sign-up. Leave it empty to keep using that name.',
-  'settings.arabicNamePlaceholder': 'Ahmed in Arabic',
+  'settings.arabicNamePlaceholder': 'e.g. Ahmed',
   'settings.arabicNameSave': 'Save',
   'settings.arabicNameSaved': 'Arabic name saved',
   'settings.arabicNameCleared': 'Arabic name cleared',
