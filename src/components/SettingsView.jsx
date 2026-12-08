@@ -5,6 +5,7 @@ import { normaliseWorkoutData } from '../utils/helpers.js'
 export default function SettingsView({ days, replaceAll, resetToDefault, onToast, userEmail, onSignOut }) {
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [importError, setImportError] = useState('')
   const [importNotice, setImportNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -100,7 +101,7 @@ export default function SettingsView({ days, replaceAll, resetToDefault, onToast
             <h4>Account</h4>
             <p>Signed in as {userEmail || 'your account'}. Your program is saved to this account, so it follows you to any device.</p>
           </div>
-          <button className="btn btn-outline" onClick={onSignOut}>
+          <button className="btn btn-outline" onClick={() => setConfirmSignOut(true)}>
             <i className="bi bi-box-arrow-right"></i> Sign out
           </button>
         </div>
@@ -158,6 +159,20 @@ export default function SettingsView({ days, replaceAll, resetToDefault, onToast
           </button>
         </div>
       </div>
+
+      {confirmSignOut && (
+        <Modal
+          title="Sign out?"
+          message="Your program stays saved in your account, and you can sign back in any time."
+          confirmLabel="Sign out"
+          danger={false}
+          onConfirm={() => {
+            setConfirmSignOut(false)
+            onSignOut()
+          }}
+          onCancel={() => setConfirmSignOut(false)}
+        />
+      )}
 
       {confirmReset && (
         <Modal
