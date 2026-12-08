@@ -2,10 +2,11 @@ import { useState } from 'react'
 
 /**
  * Sign in / create account. Shown whenever nobody is signed in, because the
- * workout now lives in the account rather than only on the device.
+ * workout now lives in the account rather than only on the device. New visitors
+ * land on create account; signing in is the small link underneath.
  */
 export default function AuthScreen({ onSignIn, onSignUp }) {
-  const [mode, setMode] = useState('signin')
+  const [mode, setMode] = useState('signup')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
