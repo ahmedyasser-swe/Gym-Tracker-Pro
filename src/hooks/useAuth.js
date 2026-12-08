@@ -80,10 +80,22 @@ export function useAuth() {
     return { error: '' }
   }, [])
 
+  /**
+   * Writes a key into the account's own profile (user_metadata), so the value
+   * travels with the account rather than the device.
+   */
+  const updateProfile = useCallback(async (patch) => {
+    // Spread the metadata that is already there, so writing one key can never
+    // drop another (the name from sign-up lives in the same object).
+    const existing = session?.user?.user_metadata || {}
+    const { error: updateError } = await supabase.auth.updateUser({ data: { ...existing, ...patch } })
+    return { error: updateError ? updateError.message : '' }
+  }, [session])
+
   const signOut = useCallback(async () => {
     setError('')
     await supabase.auth.signOut()
   }, [])
 
-  return { session, loading, error, setError, signIn, signUp, signOut }
+  return { session, loading, error, setError, signIn, signUp, signOut, updateProfile }
 }

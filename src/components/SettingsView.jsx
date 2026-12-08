@@ -3,14 +3,30 @@ import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
 
-export default function SettingsView({ days, replaceAll, loadLatest, resetToDefault, onToast, userEmail, onSignOut }) {
+export default function SettingsView({ days, replaceAll, loadLatest, resetToDefault, onToast, userEmail, onSignOut, arabicName = '', onSaveArabicName }) {
   const { t, lang, setLang } = useT()
+  const [nameDraft, setNameDraft] = useState(arabicName || '')
+  const [savingName, setSavingName] = useState(false)
+  const nameChanged = nameDraft.trim() !== (arabicName || '').trim()
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [importError, setImportError] = useState('')
   const [importNotice, setImportNotice] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const saveArabicName = async () => {
+    if (!nameChanged) return
+    const value = nameDraft.trim()
+    setSavingName(true)
+    const result = await onSaveArabicName?.({ arabic_name: value })
+    setSavingName(false)
+    if (result?.error) {
+      onToast(t('settings.arabicNameFailed'), 'error')
+      return
+    }
+    onToast(value ? t('settings.arabicNameSaved') : t('settings.arabicNameCleared'))
+  }
 
   const exportData = async () => {
     setBusy(true)
@@ -138,6 +154,29 @@ export default function SettingsView({ days, replaceAll, loadLatest, resetToDefa
                 {item.label}
               </button>
             ))}
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div>
+            <h4>{t('settings.arabicNameTitle')}</h4>
+            <p>{t('settings.arabicNameCopy')}</p>
+          </div>
+          <div className="name-field">
+            <input
+              className="settings-input"
+              type="text"
+              dir="rtl"
+              maxLength={40}
+              value={nameDraft}
+              placeholder={t('settings.arabicNamePlaceholder')}
+              aria-label={t('settings.arabicNameTitle')}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') saveArabicName() }}
+            />
+            <button className="btn btn-outline" onClick={saveArabicName} disabled={savingName || !nameChanged}>
+              {t('settings.arabicNameSave')}
+            </button>
           </div>
         </div>
       </div>

@@ -128,6 +128,13 @@ const ar = {
   'settings.resetConfirm': 'احذف وأعد التعيين',
   'settings.resetToast': 'تم حذف بيانات التمرين',
   'settings.resetFailed': 'فشل الحذف: {message}',
+  'settings.arabicNameTitle': 'الاسم بالعربي',
+  'settings.arabicNameCopy': 'اختياري. يظهر في النسخة العربية من التطبيق بدل الاسم اللي سجلت بيه. سيبه فاضي لو عايز تكمل بالاسم الأول.',
+  'settings.arabicNamePlaceholder': 'أحمد',
+  'settings.arabicNameSave': 'حفظ',
+  'settings.arabicNameSaved': 'تم حفظ الاسم بالعربي',
+  'settings.arabicNameCleared': 'تم مسح الاسم بالعربي',
+  'settings.arabicNameFailed': 'مش قادرين نحفظ الاسم. جرّب تاني.',
   'settings.language': 'اللغة',
   'settings.languageCopy': 'لغة التطبيق. البرنامج الذي كتبته يبقى كما هو.',
 
