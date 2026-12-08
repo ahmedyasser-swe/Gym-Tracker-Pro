@@ -11,10 +11,11 @@ import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
 import { supabaseConfigured } from './lib/supabase.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
+import { displayName } from './utils/names.js'
 import { useT } from './i18n/index.jsx'
 
 export default function App() {
-  const { session, loading, signIn, signUp, signOut, updateProfile } = useAuth()
+  const { session, loading, signIn, signUp, signOut } = useAuth()
   const { t } = useT()
 
   if (!supabaseConfigured) {
@@ -45,10 +46,10 @@ export default function App() {
     return <AuthScreen onSignIn={signIn} onSignUp={signUp} />
   }
 
-  return <Tracker session={session} onSignOut={signOut} onUpdateProfile={updateProfile} />
+  return <Tracker session={session} onSignOut={signOut} />
 }
 
-function Tracker({ session, onSignOut, onUpdateProfile }) {
+function Tracker({ session, onSignOut }) {
   const { t, lang } = useT()
   const [page, setPage] = useState('dashboard')
   const [activeDayId, setActiveDayId] = useLocalStorage('iron-track:active-day', null)
@@ -61,8 +62,7 @@ function Tracker({ session, onSignOut, onUpdateProfile }) {
   }, [])
 
   const { days, setDays, replaceAll, loadLatest, loading, error, justSaved } = useWorkoutProgram(session, pushToast)
-  const firstName = firstNameFromSession(session, lang)
-  const arabicName = session?.user?.user_metadata?.arabic_name || ''
+  const firstName = displayName(firstNameFromSession(session), lang)
 
   const resetToDefault = async () => {
     await replaceAll(defaultDays())
@@ -115,8 +115,6 @@ function Tracker({ session, onSignOut, onUpdateProfile }) {
                 onToast={pushToast}
                 userEmail={session?.user?.email || ''}
                 onSignOut={onSignOut}
-                arabicName={arabicName}
-                onSaveArabicName={onUpdateProfile}
               />
             )}
           </>
