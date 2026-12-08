@@ -35,17 +35,6 @@ export default function SetRow({ set, index, onChange, onRemove }) {
           aria-label={`Set ${index + 1} reps`}
         />
       </div>
-      <div className="set-field set-notes">
-        <label>NOTES</label>
-        <input
-          className="set-input notes"
-          type="text"
-          placeholder="Optional"
-          value={set.notes}
-          onChange={(e) => onChange({ ...set, notes: e.target.value })}
-          aria-label={`Set ${index + 1} notes`}
-        />
-      </div>
       <button className="set-remove" onClick={onRemove} aria-label={`Delete set ${index + 1}`} title="Delete set">
         <i className="bi bi-x-lg"></i>
       </button>

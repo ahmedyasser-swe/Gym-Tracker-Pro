@@ -6,16 +6,22 @@ Created by **Ahmed Yasser**.
 ## Features
 - Weekly workout program starting with 7 days, unlimited "+ Add Day"
 - Rename/delete/edit days, add unlimited exercises per day
+- Exercises are numbered inside each day; the numbers follow the list, so they renumber when one is deleted
+- A new exercise starts with an empty name field and the cursor already in it
 - Per-exercise sets with weight (KG, decimals supported), reps, and notes
+- Tick an exercise from the checkbox at the right of its title row
+- A day's status (Not Started / In Progress / Completed) is worked out from how many of its exercises are ticked, so there is no status to set by hand
 - Auto-save to LocalStorage — no save button, "Changes saved automatically" badge
 - Dashboard with live stats: total days, exercises, sets, completion %
-- Day and exercise completion tracking with progress bars
+- Progress bar for the active day
 - Global exercise search + filter (all / pending / completed)
-- Export/import your program as JSON, with validation
+- Export your program as JSON; import checks the file first, repairs incomplete records (missing names, sets or ids) instead of failing, and tells you what it repaired
 - Reset-to-default with confirmation modal (never deletes accidentally)
 - Toast notifications, confirmation dialogs before every delete
+- Error recovery screen: if a saved record can't be displayed, you get Try again / Reload / Start over instead of a blank page
 - Installable PWA with offline support (manifest + service worker)
 - Fully responsive: sidebar on desktop, bottom nav on mobile
+- No accounts and no sync yet: everything stays in this browser
 
 ## Run locally
 ```bash
@@ -45,7 +51,7 @@ Open the deployed URL on your phone → browser menu → "Add to Home Screen" / 
 - **Icons**: replace the PNGs in `public/icons/` (keep the same filenames/sizes).
 
 ## Data storage
-All data lives in the browser's LocalStorage under the key `iron-track:days`. Nothing is sent to a server, so export regularly if you switch browsers or devices.
+All data lives in the browser's LocalStorage under the key `iron-track:days`. There is no account and no sync, and nothing is sent to a server, so export regularly if you switch browsers or devices.
 
 ---
 © 2026 Ahmed Yasser — All Rights Reserved.

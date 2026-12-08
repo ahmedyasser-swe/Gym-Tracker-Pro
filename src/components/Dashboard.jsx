@@ -23,7 +23,7 @@ export default function Dashboard({ days, onNavigate, onSelectDay }) {
         <StatsCard icon="bi-calendar3" value={stats.totalDays} label="Total Days" />
         <StatsCard icon="bi-list-check" value={stats.totalExercises} label="Total Exercises" />
         <StatsCard icon="bi-stack" value={stats.totalSets} label="Total Sets" />
-        <StatsCard icon="bi-graph-up-arrow" value={`${stats.workoutCompletion}%`} label="Workout Completion" positive />
+        <StatsCard icon="bi-graph-up-arrow" value={`${stats.workoutCompletion}%`} label="Workout Completion" />
       </div>
 
       <div className="section-head">
