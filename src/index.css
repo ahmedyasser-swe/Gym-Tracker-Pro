@@ -248,6 +248,7 @@ a { color: inherit; }
 .day-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(34,197,94,0.45); }
 .day-pill.status-in-progress .dot { background: rgba(34,197,94,0.75); }
 .day-pill.status-completed .dot { background: var(--green); }
+.day-pill.status-rest .dot { background: #94a3b8; }
 .day-pill.active .dot { background: #fff; }
 .day-pill-add { border-style: dashed; }
 
@@ -271,6 +272,87 @@ a { color: inherit; }
 .status-select.status-not-started { background: rgba(34,197,94,0.10); border-color: rgba(34,197,94,0.30); color: #7f9c88; }
 .status-select.status-in-progress { background: rgba(34,197,94,0.24); border-color: rgba(34,197,94,0.60); color: #86efac; }
 .status-select.status-completed { background: rgba(34,197,94,0.50); border-color: #22c55e; color: #dcfce7; }
+.status-select.status-rest { background: rgba(148,163,184,0.14); border-color: rgba(148,163,184,0.45); color: #d7dde6; }
+
+/* Rest Day switch: indigo, chosen so it never reads as a second green badge */
+.rest-switch {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 6px 13px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: #8b93a1;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.rest-switch:hover { border-color: rgba(99,102,241,0.6); color: var(--text); }
+.rest-switch-track {
+  position: relative; flex-shrink: 0;
+  width: 34px; height: 18px; border-radius: 999px;
+  background: #2a2a31; border: 1px solid rgba(255,255,255,0.10);
+  transition: background .18s ease, border-color .18s ease;
+}
+.rest-switch-knob {
+  position: absolute; top: 2px; left: 2px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #8b93a1;
+  transition: transform .18s ease, background .18s ease;
+}
+.rest-switch.is-on {
+  background: rgba(99,102,241,0.18);
+  border-color: rgba(99,102,241,0.80);
+  color: #ecebff;
+}
+.rest-switch.is-on .rest-switch-track { background: #6366f1; border-color: #6366f1; }
+.rest-switch.is-on .rest-switch-knob { transform: translateX(18px); background: #fff; }
+.rest-switch.is-on i { color: #a5b4fc; }
+
+/* ---------- Rest day card ---------- */
+.rest-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.rest-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 500px;
+  padding: 28px 30px 26px;
+  background:
+    linear-gradient(90deg, rgba(10,10,12,0.86) 0%, rgba(10,10,12,0.74) 26%, rgba(10,10,12,0.42) 48%, rgba(10,10,12,0.08) 68%, rgba(10,10,12,0) 84%),
+    linear-gradient(180deg, rgba(10,10,12,0) 0%, rgba(10,10,12,0.10) 46%, rgba(10,10,12,0.50) 74%, rgba(10,10,12,0.82) 100%),
+    var(--rest-img) center 42% / cover no-repeat,
+    #0a0a0c;
+}
+@media (max-width: 820px) {
+  .rest-banner {
+    min-height: 400px;
+    padding: 24px 22px 22px;
+    background:
+      linear-gradient(180deg, rgba(10,10,12,0.06) 0%, rgba(10,10,12,0.22) 30%, rgba(10,10,12,0.60) 50%, rgba(10,10,12,0.88) 68%, rgba(10,10,12,0.97) 84%, rgba(10,10,12,0.99) 100%),
+      var(--rest-img-phone) center top / cover no-repeat,
+      #0a0a0c;
+  }
+}
+.rest-eyebrow { display: flex; align-items: center; gap: 8px; color: #e6e9ee; font-weight: 700; letter-spacing: 3px; font-size: 11px; text-transform: uppercase; margin-bottom: 7px; }
+.rest-eyebrow::before { content: ''; width: 20px; height: 2px; background: var(--red); display: block; }
+.rest-banner h4 { font-family: var(--font-display); font-size: 34px; letter-spacing: 1px; line-height: 1; margin: 0 0 8px; color: #fff; }
+.rest-lead { margin: 0; font-size: 15px; line-height: 1.4; color: #e4e7ec; max-width: 520px; }
+.rest-list {
+  list-style: none;
+  margin: 0;
+  padding: 22px 28px 26px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 30px;
+}
+@media (max-width: 820px) { .rest-list { grid-template-columns: 1fr; } }
+.rest-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; line-height: 1.45; color: #c3c7cf; }
+.rest-list li i { color: var(--red); font-size: 16px; margin-top: 2px; flex-shrink: 0; }
+.rest-list li b { color: var(--text); font-weight: 700; margin-right: 6px; }
 
 .progress-bar-track { height: 8px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
 .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--red), #ff6b6b); border-radius: 6px; transition: width .4s ease; }

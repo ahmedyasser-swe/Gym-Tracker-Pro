@@ -15,6 +15,7 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
       name: `Day ${days.length + 1}`,
       description: '',
       status: 'not-started',
+      isRest: false,
       exercises: [],
     }
     setDays([...days, newDay])
