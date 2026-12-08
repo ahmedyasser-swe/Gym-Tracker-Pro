@@ -2,11 +2,12 @@ import { useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
 
-export default function SettingsView({ days, setDays, resetToDefault, onToast }) {
+export default function SettingsView({ days, replaceAll, resetToDefault, onToast, userEmail, onSignOut }) {
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [importError, setImportError] = useState('')
   const [importNotice, setImportNotice] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const exportData = () => {
     const payload = { days, exportedAt: new Date().toISOString() }
@@ -29,7 +30,7 @@ export default function SettingsView({ days, setDays, resetToDefault, onToast })
     setImportNotice('')
 
     const reader = new FileReader()
-    reader.onload = () => {
+    reader.onload = async () => {
       let parsed
       try {
         parsed = JSON.parse(reader.result)
@@ -48,7 +49,17 @@ export default function SettingsView({ days, setDays, resetToDefault, onToast })
         return
       }
 
-      setDays(result.days)
+      setBusy(true)
+      try {
+        await replaceAll(result.days)
+      } catch (err) {
+        setBusy(false)
+        setImportError(`"${file.name}" was read, but saving it to your account failed: ${err.message}. Your previous program is still in your account.`)
+        onToast('Import failed - could not save to your account', 'error')
+        return
+      }
+      setBusy(false)
+
       const dayCount = result.days.length
       const exerciseCount = result.days.reduce((n, d) => n + d.exercises.length, 0)
       const summary = `Imported ${dayCount} day${dayCount === 1 ? '' : 's'} and ${exerciseCount} exercise${exerciseCount === 1 ? '' : 's'}.`
@@ -65,10 +76,35 @@ export default function SettingsView({ days, setDays, resetToDefault, onToast })
     e.target.value = ''
   }
 
+  const handleReset = async () => {
+    setConfirmReset(false)
+    setBusy(true)
+    try {
+      await resetToDefault()
+      onToast('Workout data reset')
+    } catch (err) {
+      onToast(`Reset failed: ${err.message}`, 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div>
       <h1 className="page-title">Settings</h1>
-      <p className="page-subtitle">Manage your data and preferences.</p>
+      <p className="page-subtitle">Manage your account and data.</p>
+
+      <div className="card">
+        <div className="settings-row">
+          <div>
+            <h4>Account</h4>
+            <p>Signed in as {userEmail || 'your account'}. Your program is saved to this account, so it follows you to any device.</p>
+          </div>
+          <button className="btn btn-outline" onClick={onSignOut}>
+            <i className="bi bi-box-arrow-right"></i> Sign out
+          </button>
+        </div>
+      </div>
 
       <div className="card">
         <div className="settings-row">
@@ -86,7 +122,7 @@ export default function SettingsView({ days, setDays, resetToDefault, onToast })
             <h4>Import Workout</h4>
             <p>Restore a previously exported JSON backup. This replaces your current program.</p>
           </div>
-          <button className="btn btn-outline" onClick={triggerImport}>
+          <button className="btn btn-outline" onClick={triggerImport} disabled={busy}>
             <i className="bi bi-upload"></i> Import
           </button>
           <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleImport} />
@@ -117,7 +153,7 @@ export default function SettingsView({ days, setDays, resetToDefault, onToast })
             <h4>Reset All Workout Data</h4>
             <p>Wipes every day, exercise, and set back to the default 7-day empty program. This cannot be undone.</p>
           </div>
-          <button className="btn btn-danger" onClick={() => setConfirmReset(true)}>
+          <button className="btn btn-danger" onClick={() => setConfirmReset(true)} disabled={busy}>
             <i className="bi bi-arrow-counterclockwise"></i> Reset
           </button>
         </div>
@@ -126,9 +162,9 @@ export default function SettingsView({ days, setDays, resetToDefault, onToast })
       {confirmReset && (
         <Modal
           title="Reset everything?"
-          message="This will permanently delete all your days, exercises, and sets, and restore the default 7-day program. This action cannot be undone."
+          message="This will permanently delete all your days, exercises, and sets from your account, and restore the default 7-day program. This action cannot be undone."
           confirmLabel="Yes, Reset"
-          onConfirm={() => { resetToDefault(); setConfirmReset(false); onToast('Workout data reset') }}
+          onConfirm={handleReset}
           onCancel={() => setConfirmReset(false)}
         />
       )}

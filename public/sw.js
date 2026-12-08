@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iron-track-v8';
+const CACHE_NAME = 'iron-track-v9';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -19,6 +19,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Only this app's own files are cached. Account and auth requests go
+  // straight to the network and are never stored.
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) return;
+  if (requestUrl.pathname.startsWith('/auth/') || requestUrl.pathname.startsWith('/rest/')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

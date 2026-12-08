@@ -1,5 +1,26 @@
-export function makeId(prefix) {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+// Ids are UUIDs now that records live in the database. The prefix argument is
+// kept so existing call sites do not have to change; it no longer appears in
+// the id itself.
+export function makeId(_prefix) {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const random = (Math.random() * 16) | 0
+    const value = char === 'x' ? random : (random & 0x3) | 0x8
+    return value.toString(16)
+  })
+}
+
+// The first name the person typed at sign-up, taken as the first word of the
+// name they gave us. Falls back to the start of their email if there is no name.
+export function firstNameFromSession(session) {
+  const metadata = session?.user?.user_metadata || {}
+  const typed = typeof metadata.full_name === 'string' ? metadata.full_name.trim() : ''
+  const email = typeof session?.user?.email === 'string' ? session.user.email : ''
+  const source = typed || email.split('@')[0]
+  const first = source.trim().split(/\s+/)[0] || ''
+  return first
 }
 
 export function defaultDays() {
