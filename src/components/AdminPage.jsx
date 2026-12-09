@@ -31,6 +31,26 @@ function Stars({ rating }) {
   )
 }
 
+// A date is a run of Latin digits with one month word in the middle. Left in a
+// right-to-left paragraph the pieces swap places ("Dec 2026, 14:22 9"), and a
+// number that follows an Arabic letter is read as an Arabic number, which turns
+// the year and the time around. So the line is laid out left to right and each
+// number sits in its own left-to-right island.
+const LRI = '\u2066'
+const PDI = '\u2069'
+const island = (value) => `${LRI}${value}${PDI}`
+const pad2 = (value) => String(value).padStart(2, '0')
+
+function formatWhen(value, lang) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const month = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { month: 'long' }).format(date)
+  const day = island(date.getDate())
+  const year = island(date.getFullYear())
+  const time = island(`${pad2(date.getHours())}:${pad2(date.getMinutes())}`)
+  return `${day} ${month} ${year}, ${time}`
+}
+
 function NotFound() {
   const { t } = useT()
   return (
@@ -119,12 +139,6 @@ export default function AdminPage({ session, loading }) {
 
   const average = typeof data.average === 'number' ? data.average.toFixed(1) : null
 
-  const formatDate = (value) => {
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) return ''
-    return date.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-  }
-
   return (
     <div className="admin-shell">
       <header className="admin-head">
@@ -140,11 +154,11 @@ export default function AdminPage({ session, loading }) {
 
       <div className="admin-stats">
         <div className="admin-stat">
-          <span className="admin-stat-value">{average || '—'}</span>
+          <span className="admin-stat-value" dir="ltr">{average || '—'}</span>
           <span className="admin-stat-label">{t('admin.average')}</span>
         </div>
         <div className="admin-stat">
-          <span className="admin-stat-value">{data.count}</span>
+          <span className="admin-stat-value" dir="ltr">{data.count}</span>
           <span className="admin-stat-label">{t('admin.count', { count: data.count })}</span>
         </div>
       </div>
@@ -157,12 +171,14 @@ export default function AdminPage({ session, loading }) {
             <div className="admin-entry-head">
               <Stars rating={entry.rating} />
               {!entry.rating && <span className="admin-muted admin-small">{t('admin.noRating')}</span>}
-              <span className="admin-when" dir="auto">{formatDate(entry.createdAt)}</span>
+              <span className="admin-when" dir="ltr">{formatWhen(entry.createdAt, lang)}</span>
             </div>
             {entry.message && <p className="admin-message" dir="auto">{entry.message}</p>}
             <p className="admin-who" dir="auto">
-              {entry.name || entry.email || t('admin.anonymous')}
-              {entry.name && entry.email && <span className="admin-muted admin-small"> · {entry.email}</span>}
+              <bdi>{entry.name || entry.email || t('admin.anonymous')}</bdi>
+              {entry.name && entry.email && (
+                <span className="admin-muted admin-small"> · <bdi dir="ltr">{entry.email}</bdi></span>
+              )}
             </p>
           </li>
         ))}
