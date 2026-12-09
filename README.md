@@ -29,6 +29,7 @@ Built by **Ahmed Yasser**.
 ## Stack
 
 - React 18 and Vite 5, no UI framework: hand-written CSS in `src/index.css`
+- Bootstrap Icons for the icon font, and Bebas Neue, Inter and Cairo loaded from Google Fonts
 - Supabase for Postgres and authentication, through `@supabase/supabase-js`
 - Deployed on Vercel
 
@@ -58,6 +59,14 @@ Two things to keep in mind when changing the app:
 
 - **Bump the service worker.** `CACHE_NAME` in `public/sw.js` has to change on every deploy, or phones that already installed the app keep serving the old cached build.
 - **Icons** live in `public/icons/` and are listed in `public/manifest.json`. The maskable icon keeps its content inside the safe circle so a launcher that crops to a circle does not cut it.
+
+## Where things live
+
+- Colours, type and every style: the CSS variables at the top of `src/index.css`, then the rules below them
+- The empty seven-day week a new account starts with: `defaultDays()` in `src/utils/helpers.js`
+- Every word the app says, English and Arabic: `src/i18n/en.js` and `src/i18n/ar.js`
+- The ready-made splits and the exercise library: `src/data/programs.js`
+- Icons and the install manifest: `public/icons/` and `public/manifest.json`
 
 ## Credits
 
