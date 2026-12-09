@@ -267,7 +267,7 @@ a { color: inherit; }
   .stat-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 4px; row-gap: 3px; padding: 7px 6px; min-width: 0; }
   .stat-icon { grid-column: 1; width: 16px; height: 16px; border-radius: 4px; margin: 0; font-size: 8px; }
   .stat-value { grid-column: 2; font-size: 14px; margin: 0; }
-  .stat-label { grid-column: 1 / -1; font-size: 6.5px; letter-spacing: 0; line-height: 1.2; word-break: normal; overflow-wrap: normal; }
+  .stat-label { grid-column: 1 / -1; font-size: 9px; letter-spacing: 0; line-height: 1.2; word-break: normal; overflow-wrap: normal; }
 }
 
 .stat-card {
@@ -588,7 +588,7 @@ a { color: inherit; }
   .stat-grid.stat-row .stat-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 4px; row-gap: 3px; padding: 7px 6px; }
   .stat-grid.stat-row .stat-icon { grid-column: 1; width: 16px; height: 16px; border-radius: 4px; margin: 0; font-size: 8px; }
   .stat-grid.stat-row .stat-value { grid-column: 2; font-size: 14px; margin: 0; }
-  .stat-grid.stat-row .stat-label { grid-column: 1 / -1; font-size: 6.5px; letter-spacing: 0; line-height: 1.2; }
+  .stat-grid.stat-row .stat-label { grid-column: 1 / -1; font-size: 9px; letter-spacing: 0; line-height: 1.2; }
 }
 
 /* ---------- Account: sign in / create account ---------- */
@@ -635,6 +635,28 @@ a { color: inherit; }
 .auth-eye:hover { color: var(--text); opacity: 1; }
 .auth-eye:focus-visible { outline: none; color: var(--text); opacity: 1; box-shadow: 0 0 0 2px rgba(229, 32, 42, 0.35); }
 .auth-submit { margin-top: 4px; justify-content: center; }
+
+/* The reset and resend links under the sign-in form. Quiet by default, red on
+   hover, so they never compete with the primary button. */
+.auth-forgot {
+  background: none; border: none; color: var(--text-dim); font-size: 11.5px; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; padding: 4px; cursor: pointer; align-self: center;
+}
+.auth-forgot:hover { color: var(--red); }
+.auth-fix { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.auth-fix-btn { justify-content: center; font-size: 12.5px; }
+.auth-fix-link {
+  background: none; border: none; color: var(--text-dim); font-size: 11.5px; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px;
+}
+.auth-fix-link:hover { color: var(--text); }
+
+/* A form inside a dialog (changing the password). */
+.modal-form { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 4px; }
+.modal-form .auth-input { width: 100%; }
+
+/* A change that is on the device but not in the account yet. */
+.saved-badge.pending { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.4); color: var(--amber); }
 .auth-alert { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; border-radius: var(--radius-sm); padding: 10px 12px; }
 .auth-alert.error { background: rgba(229, 32, 42, 0.10); border: 1px solid rgba(229, 32, 42, 0.40); color: #ffb3b7; }
 .auth-alert.notice { background: rgba(34, 197, 94, 0.10); border: 1px solid rgba(34, 197, 94, 0.40); color: #b6f3c8; }
