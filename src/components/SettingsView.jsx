@@ -4,6 +4,7 @@ import { normaliseWorkoutData } from '../utils/helpers.js'
 import { programName } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
 import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
+import { useDialogFocus } from '../hooks/useDialogFocus.js'
 import {
   animationState,
   clearAnimations,
@@ -11,6 +12,100 @@ import {
   storedAnimations,
   subscribeAnimations,
 } from '../lib/animationCache.js'
+
+/** New password for the signed-in account, in a dialog of its own. */
+function ChangePasswordModal({ onClose, onSave }) {
+  const { t } = useT()
+  const boxRef = useRef(null)
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [show, setShow] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useDialogFocus(boxRef, onClose)
+
+  const submit = async (event) => {
+    event.preventDefault()
+    setError('')
+    if (password.length < 6) {
+      setError(t('auth.errPassword'))
+      return
+    }
+    if (password !== confirm) {
+      setError(t('auth.errMismatch'))
+      return
+    }
+    setBusy(true)
+    const result = await onSave(password)
+    setBusy(false)
+    if (result?.error) setError(result.error)
+  }
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        ref={boxRef}
+        className="modal-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pw-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <h3 id="pw-title">{t('settings.passwordModalTitle')}</h3>
+        <p>{t('settings.passwordModalBody')}</p>
+        <form className="modal-form" onSubmit={submit}>
+          <label className="auth-field">
+            <span>{t('auth.newPassword')}</span>
+            <div className="auth-password">
+              <input
+                className="auth-input"
+                type={show ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={6}
+                required
+              />
+              <button
+                className="auth-eye"
+                type="button"
+                onClick={() => setShow((shown) => !shown)}
+                aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')}
+                aria-pressed={show}
+              >
+                <i className={`bi ${show ? 'bi-eye-slash' : 'bi-eye'}`} aria-hidden="true"></i>
+              </button>
+            </div>
+          </label>
+          <label className="auth-field">
+            <span>{t('auth.repeatPassword')}</span>
+            <input
+              className="auth-input"
+              type={show ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+              minLength={6}
+              required
+            />
+          </label>
+          {error && (
+            <div className="auth-alert error" role="alert">
+              <i className="bi bi-exclamation-triangle-fill"></i>
+              <span>{error.startsWith('auth.') ? t(error) : error}</span>
+            </div>
+          )}
+          <div className="modal-actions">
+            <button type="button" className="btn btn-ghost" onClick={onClose} data-dialog-initial>{t('common.cancel')}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {busy ? t('auth.working') : t('settings.passwordSave')}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
 
 export default function SettingsView({
   days,
@@ -20,6 +115,7 @@ export default function SettingsView({
   onToast,
   userEmail,
   onSignOut,
+  onUpdatePassword,
   appliedProgram,
   onOpenPrograms,
 }) {
@@ -27,6 +123,7 @@ export default function SettingsView({
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const [importError, setImportError] = useState('')
   const [importNotice, setImportNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -169,6 +266,16 @@ export default function SettingsView({
           </div>
           <button className="btn btn-outline" onClick={() => setConfirmSignOut(true)}>
             <i className="bi bi-box-arrow-right"></i> {t('settings.signOut')}
+          </button>
+        </div>
+
+        <div className="settings-row">
+          <div>
+            <h4>{t('settings.passwordTitle')}</h4>
+            <p>{t('settings.passwordCopy')}</p>
+          </div>
+          <button className="btn btn-outline" onClick={() => setPasswordOpen(true)} disabled={busy}>
+            <i className="bi bi-shield-lock"></i> {t('settings.passwordChange')}
           </button>
         </div>
 
@@ -347,6 +454,20 @@ export default function SettingsView({
             onSignOut()
           }}
           onCancel={() => setConfirmSignOut(false)}
+        />
+      )}
+
+      {passwordOpen && (
+        <ChangePasswordModal
+          onClose={() => setPasswordOpen(false)}
+          onSave={async (password) => {
+            const result = await onUpdatePassword(password)
+            if (!result?.error) {
+              setPasswordOpen(false)
+              onToast(t('settings.passwordSaved'))
+            }
+            return result
+          }}
         />
       )}
 

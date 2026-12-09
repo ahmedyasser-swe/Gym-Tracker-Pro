@@ -6,6 +6,7 @@ import ExercisesView from './components/ExercisesView.jsx'
 import ProgramsView from './components/ProgramsView.jsx'
 import SettingsView from './components/SettingsView.jsx'
 import AuthScreen from './components/AuthScreen.jsx'
+import SetPassword from './components/SetPassword.jsx'
 import Toast from './components/Toast.jsx'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAuth } from './hooks/useAuth.js'
@@ -27,7 +28,7 @@ import {
 } from './lib/programPlan.js'
 
 export default function App() {
-  const { session, loading, signIn, signUp, signOut } = useAuth()
+  const { session, loading, signIn, signUp, signOut, recovery, resetPassword, resendConfirmation, updatePassword, finishRecovery } = useAuth()
   const { t } = useT()
 
   if (!supabaseConfigured) {
@@ -54,8 +55,25 @@ export default function App() {
     )
   }
 
+  if (recovery) {
+    return (
+      <SetPassword
+        email={session?.user?.email || ''}
+        onSave={async (password) => {
+          const result = await updatePassword(password)
+          if (!result.error) finishRecovery()
+          return result
+        }}
+        onCancel={async () => {
+          await signOut()
+          finishRecovery()
+        }}
+      />
+    )
+  }
+
   if (!session) {
-    return <AuthScreen onSignIn={signIn} onSignUp={signUp} />
+    return <AuthScreen onSignIn={signIn} onSignUp={signUp} onResetPassword={resetPassword} onResendConfirmation={resendConfirmation} />
   }
 
   return <Tracker session={session} onSignOut={signOut} />
@@ -73,7 +91,7 @@ function Tracker({ session, onSignOut }) {
     setTimeout(() => setToasts((current) => current.filter((item) => item.id !== id)), 2400)
   }, [])
 
-  const { days, setDays, replaceAll, loadLatest, loading, error, justSaved } = useWorkoutProgram(session, pushToast)
+  const { days, setDays, replaceAll, loadLatest, loading, error, justSaved, pending } = useWorkoutProgram(session, pushToast)
   const firstName = displayName(firstNameFromSession(session), lang)
   const userId = session?.user?.id || ''
 
@@ -183,6 +201,7 @@ function Tracker({ session, onSignOut }) {
                 onToast={pushToast}
                 userEmail={session?.user?.email || ''}
                 onSignOut={onSignOut}
+                onUpdatePassword={updatePassword}
                 appliedProgram={appliedProgram}
                 onOpenPrograms={() => setPage('programs')}
               />
@@ -193,8 +212,12 @@ function Tracker({ session, onSignOut }) {
         <div className="footer-brand" dir="ltr">© 2026 · AY</div>
       </main>
 
-      {justSaved && (
-        <div className="saved-badge">
+      {pending ? (
+        <div className="saved-badge pending" role="status">
+          <i className="bi bi-phone"></i> {t('app.savedLocal')}
+        </div>
+      ) : justSaved && (
+        <div className="saved-badge" role="status">
           <i className="bi bi-cloud-check-fill"></i> {t('app.savedAuto')}
         </div>
       )}
