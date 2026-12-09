@@ -684,8 +684,8 @@ a { color: inherit; }
 }
 .feedback-banner-body { flex: 1 1 auto; min-width: 0; }
 .feedback-banner-greeting {
-  font-family: var(--font-display); font-size: 15px; font-weight: 700;
-  color: var(--text); margin: 0 0 6px;
+  font-family: var(--font-body); font-size: 15px; font-weight: 700;
+  letter-spacing: 0; color: var(--text); margin: 0 0 6px;
 }
 .feedback-banner-text { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin: 0 0 12px; }
 .feedback-stars { display: flex; gap: 6px; margin: 0 0 12px; }
