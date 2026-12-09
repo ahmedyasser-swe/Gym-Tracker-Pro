@@ -22,7 +22,6 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName, on
         <div>
           <div className="hero-eyebrow">{t('dashboard.heroEyebrow')}</div>
           <h1 className="hero-title">{t('dashboard.heroTitleTop')}<br /><em>{t('dashboard.heroTitleAccent')}</em></h1>
-          <p className="hero-copy">{t('dashboard.heroCopy')}</p>
           <div className="hero-actions">
             <button className="btn btn-primary" onClick={() => onNavigate('plan')}>
               <i className="bi bi-play-fill"></i> {t('dashboard.start')}

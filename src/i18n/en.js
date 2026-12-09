@@ -13,7 +13,6 @@ const en = {
   'dashboard.heroEyebrow': 'Workout Program',
   'dashboard.heroTitleTop': 'BUILD YOUR',
   'dashboard.heroTitleAccent': 'STRONGER SELF',
-  'dashboard.heroCopy': 'Log every set.',
   'dashboard.start': 'Your own split',
   'dashboard.programs': 'Ready-made splits',
   'dashboard.statDays': 'Total Days',

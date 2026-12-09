@@ -11,7 +11,6 @@ const ar = {
   'dashboard.heroEyebrow': 'برنامج التمرين',
   'dashboard.heroTitleTop': 'اصنع',
   'dashboard.heroTitleAccent': 'نسختك الأقوى',
-  'dashboard.heroCopy': 'سجّل كل مجموعة.',
   'dashboard.start': 'سبليتك',
   'dashboard.programs': 'سبليت جاهز',
   'dashboard.statDays': 'إجمالي الأيام',
