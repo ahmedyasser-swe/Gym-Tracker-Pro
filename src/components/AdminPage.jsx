@@ -157,10 +157,10 @@ export default function AdminPage({ session, loading }) {
             <div className="admin-entry-head">
               <Stars rating={entry.rating} />
               {!entry.rating && <span className="admin-muted admin-small">{t('admin.noRating')}</span>}
-              <span className="admin-when">{formatDate(entry.createdAt)}</span>
+              <span className="admin-when" dir="auto">{formatDate(entry.createdAt)}</span>
             </div>
-            {entry.message && <p className="admin-message">{entry.message}</p>}
-            <p className="admin-who">
+            {entry.message && <p className="admin-message" dir="auto">{entry.message}</p>}
+            <p className="admin-who" dir="auto">
               {entry.name || entry.email || t('admin.anonymous')}
               {entry.name && entry.email && <span className="admin-muted admin-small"> · {entry.email}</span>}
             </p>
