@@ -708,7 +708,8 @@ a { color: inherit; }
 .feedback-notes::placeholder { color: var(--text-dim); }
 .feedback-notes:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
 .feedback-error { color: #ff6b72; font-size: 12.5px; margin: 8px 0 0; }
-.feedback-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.feedback-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
+.feedback-defer { font-size: 12.5px; padding: 9px 12px; }
 .feedback-banner-thanks { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 13.5px; color: var(--text); }
 .feedback-banner-thanks i { color: #4ade80; font-size: 15px; }
 .feedback-banner-close {

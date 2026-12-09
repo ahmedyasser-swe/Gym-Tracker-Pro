@@ -13,7 +13,7 @@ import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
 import { supabaseConfigured } from './lib/supabase.js'
-import { FEEDBACK_NOTICE_VERSION, shouldShowFeedbackNotice } from './lib/feedbackNotice.js'
+import { FEEDBACK_NOTICE_VERSION, isFeedbackNoticeDue, loggedSetCount, shouldShowFeedbackNotice } from './lib/feedbackNotice.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 import { displayName } from './utils/names.js'
 import { useT } from './i18n/index.jsx'
@@ -97,10 +97,16 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
   const firstName = displayName(firstNameFromSession(session), lang)
   const userId = session?.user?.id || ''
 
-  // Ahmed's one-off note. What happened to it is remembered per account:
-  // '' until it is answered or closed, then 'sent' or 'dismissed'.
+  // Ahmed's one-off note. What happened to it is remembered per account: ''
+  // until it is answered, then 'sent', 'dismissed' for good, or
+  // 'deferred:<sets logged at the time>' until that person has really used the
+  // app. A state set while the page is open only takes effect on the next load,
+  // so the thank-you stays on screen after sending.
   const [noticeState, setNoticeState] = useLocalStorage(`iron-track:notice:${FEEDBACK_NOTICE_VERSION}:${userId}`, '')
-  const [noticeVisible, setNoticeVisible] = useState(() => shouldShowFeedbackNotice(userId) && !noticeState)
+  const [noticeAnsweredAtMount] = useState(() => noticeState === 'sent' || noticeState === 'dismissed')
+  const [noticeClosed, setNoticeClosed] = useState(false)
+  const noticeVisible =
+    shouldShowFeedbackNotice(userId) && !noticeAnsweredAtMount && !noticeClosed && isFeedbackNoticeDue(noticeState, days)
 
   // Which ready-made program the plan is following. Remembered per account, and
   // only trusted while the plan on screen still looks like that program.
@@ -160,9 +166,13 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
             name={firstName}
             userId={userId}
             onSaved={() => setNoticeState('sent')}
+            onDeferred={() => {
+              setNoticeState(`deferred:${loggedSetCount(days)}`)
+              setNoticeClosed(true)
+            }}
             onDismiss={() => {
               setNoticeState((current) => (current === 'sent' ? current : 'dismissed'))
-              setNoticeVisible(false)
+              setNoticeClosed(true)
             }}
           />
         )}

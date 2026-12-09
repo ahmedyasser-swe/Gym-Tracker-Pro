@@ -393,6 +393,7 @@ const en = {
   'notice.feedbackStar': '{count} out of 5',
   'notice.feedbackNotesAria': 'Your note',
   'notice.feedbackNotesPlaceholder': 'Anything you want to tell me (optional)',
+  'notice.feedbackDefer': "I'm still trying it",
   'notice.feedbackSend': 'Send',
   'notice.feedbackSending': 'Sending...',
   'notice.feedbackError': "That didn't save. Check your connection and try again.",

@@ -390,6 +390,7 @@ const ar = {
   'notice.feedbackStar': '{count} من 5',
   'notice.feedbackNotesAria': 'ملاحظتك',
   'notice.feedbackNotesPlaceholder': 'لو عندك حاجة عايز تقولها (اختياري)',
+  'notice.feedbackDefer': 'لسه بجرّبه',
   'notice.feedbackSend': 'ابعت',
   'notice.feedbackSending': 'بيتبعت...',
   'notice.feedbackError': 'ملاحظتك ما اتحفظتش. اتأكد من النت وجرّب تاني.',

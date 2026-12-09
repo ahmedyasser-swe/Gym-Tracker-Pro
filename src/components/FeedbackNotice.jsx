@@ -23,7 +23,7 @@ function Star({ filled }) {
 // Ahmed's note: a welcome, a line of thanks, five stars and a box for anything
 // the person wants to say. The rating and the note are saved to the feedback
 // table, one row per send.
-export default function FeedbackNotice({ name, userId, onDismiss, onSaved }) {
+export default function FeedbackNotice({ name, userId, onDismiss, onSaved, onDeferred }) {
   const { t } = useT()
   const [rating, setRating] = useState(0)
   const [notes, setNotes] = useState('')
@@ -101,6 +101,9 @@ export default function FeedbackNotice({ name, userId, onDismiss, onSaved }) {
         )}
 
         <div className="feedback-actions">
+          <button type="button" className="btn btn-ghost feedback-defer" onClick={onDeferred}>
+            {t('notice.feedbackDefer')}
+          </button>
           <button type="button" className="btn btn-primary" onClick={send} disabled={!canSend}>
             {status === 'saving' ? t('notice.feedbackSending') : t('notice.feedbackSend')}
           </button>
