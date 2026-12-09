@@ -85,8 +85,9 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast, locked
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           {/* The rest choice only exists while the day is empty. Once exercises are
-              logged the choice is made; a rest day keeps the switch so it can be undone. */}
-          {(!hasExercises || day.isRest) && (
+              logged the choice is made; a rest day keeps the switch so it can be undone.
+              A day of a ready-made split is what it is, so the switch is not offered there. */}
+          {!locked && (!hasExercises || day.isRest) && (
             <button
               type="button"
               role="switch"
@@ -105,7 +106,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast, locked
             </button>
           )}
           <span className={`status-select status-${dayStatus(day)}`} aria-label={t('day.workoutStatus')}>{t(STATUS_KEYS[dayStatus(day)])}</span>
-          {confirmDeleteDay ? (
+          {!locked && (confirmDeleteDay ? (
             <>
               <button className="btn btn-sm btn-danger" onClick={() => { onDeleteDay(); onToast(t('day.deleted')) }}>{t('day.confirmDelete')}</button>
               <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDeleteDay(false)}>{t('day.cancel')}</button>
@@ -114,7 +115,7 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast, locked
             <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDeleteDay(true)} title={t('day.deleteDay')}>
               <i className="bi bi-trash3"></i>
             </button>
-          )}
+          ))}
         </div>
       </div>
 

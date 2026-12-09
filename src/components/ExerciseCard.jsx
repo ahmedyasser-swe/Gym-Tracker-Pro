@@ -66,7 +66,7 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
             <i className="bi bi-check-lg"></i>
           </button>
         </div>
-        {confirmDelete ? (
+        {!locked && (confirmDelete ? (
           <div style={{ display: 'flex', gap: 6 }}>
             <button className="btn btn-sm btn-danger" onClick={() => { onDelete(); onToast(t('exercise.deleted')) }}>{t('exercise.confirm')}</button>
             <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDelete(false)}>{t('day.cancel')}</button>
@@ -75,7 +75,7 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
           <button className="btn btn-icon btn-ghost" onClick={() => setConfirmDelete(true)} aria-label={t('exercise.delete')} title={t('exercise.delete')}>
             <i className="bi bi-trash3"></i>
           </button>
-        )}
+        ))}
       </div>
 
       <textarea
