@@ -21,11 +21,11 @@ import {
   FEEDBACK_PROMPT_ACTIONS,
   actionsNeeded,
   hasActionCount,
-  loggedSetCount,
+  hasRealWork,
   readActionCount,
   recordActions,
-  seedActionCount,
   shouldShowFeedbackNotice,
+  writeActionCount,
 } from './lib/feedbackNotice.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 import { displayName } from './utils/names.js'
@@ -145,9 +145,16 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
   // nothing seeded, so a brand-new account starts at zero.
   useEffect(() => {
     if (!userId || loading) return
-    if (hasActionCount(userId)) return
-    const alreadyUsed = loggedSetCount(days) > 0 || Boolean(readAppliedProgramId(userId))
-    setActionCount(seedActionCount(userId, alreadyUsed ? FEEDBACK_PROMPT_ACTIONS : 0))
+    const alreadyUsed = hasRealWork(days) || Boolean(readAppliedProgramId(userId))
+    if (!hasActionCount(userId)) {
+      setActionCount(writeActionCount(userId, alreadyUsed ? FEEDBACK_PROMPT_ACTIONS : 0))
+      return
+    }
+    // A first open that could not load the program must not leave this device
+    // stuck at zero: once the real work shows up, the seed is applied again.
+    if (readActionCount(userId) === 0 && alreadyUsed) {
+      setActionCount(writeActionCount(userId, FEEDBACK_PROMPT_ACTIONS))
+    }
   }, [userId, loading, days])
 
   // One counted action: moving to a different section, or changing the workout.

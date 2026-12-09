@@ -64,14 +64,9 @@ export function hasActionCount(userId) {
   }
 }
 
-/**
- * The one-time seed for someone who was already using the app before the count
- * existed. It is written only when nothing is stored yet, so afterwards the
- * counter behaves exactly like a fresh one.
- */
-export function seedActionCount(userId, value) {
+/** Write the count outright. Used by the seed, which runs at most once. */
+export function writeActionCount(userId, value) {
   if (!userId) return 0
-  if (hasActionCount(userId)) return readActionCount(userId)
   const total = Math.max(0, Math.floor(Number(value) || 0))
   try {
     window.localStorage.setItem(usageKey(userId), String(total))
@@ -81,20 +76,21 @@ export function seedActionCount(userId, value) {
   return total
 }
 
-// A set only counts as logged work when it has a weight or reps filled in, the
-// same rule the app has always used for "this person actually trained".
-export function loggedSetCount(days) {
-  let count = 0
+// What counts as "this person really used the app", read from the work saved in
+// their account: an exercise they marked done, or a set with a weight or reps in
+// it. Someone who never types a number still used the app.
+export function hasRealWork(days) {
   for (const day of days || []) {
     for (const exercise of day.exercises || []) {
+      if (exercise.completed === true) return true
       for (const set of exercise.sets || []) {
         const weight = String(set.weight ?? '').trim()
         const reps = String(set.reps ?? '').trim()
-        if (weight || reps) count += 1
+        if (weight || reps) return true
       }
     }
   }
-  return count
+  return false
 }
 
 /** How many actions are needed before the note may appear again. */

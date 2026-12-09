@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iron-track-v46';
+const CACHE_NAME = 'iron-track-v47';
 // The exercise animations keep their own bucket. A shell update then never
 // throws away the few megabytes a user asked to keep for offline use, and
 // clearing the animations never touches the app itself.
