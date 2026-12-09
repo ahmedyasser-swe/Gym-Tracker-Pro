@@ -26,6 +26,8 @@ Built by **Ahmed Yasser**.
 
 **Installable and offline-tolerant.** It installs to the home screen with its own icon, keeps the app shell cached, and if the account cannot be reached it shows the copy of your program saved on the device and says so. Changes made offline are retried on your next change.
 
+**Animations on the device.** Every movement in the library has an animated WebP. The first time you open one it is saved to the device, so it plays again with no connection. Settings has a **Download all animations** button that fetches all 42 files (5.7 MB) with a progress bar, shows how much is on the device, and clears it again in one tap. They live in their own cache bucket, separate from the app shell, so a deploy never throws away what you downloaded.
+
 ## Stack
 
 - React 18 and Vite 5, no UI framework: hand-written CSS in `src/index.css`
@@ -57,7 +59,7 @@ Vercel, connected to this repository. Framework preset **Vite**, build command `
 
 Two things to keep in mind when changing the app:
 
-- **Bump the service worker.** `CACHE_NAME` in `public/sw.js` has to change on every deploy, or phones that already installed the app keep serving the old cached build.
+- **Bump the service worker.** `CACHE_NAME` in `public/sw.js` has to change on every deploy, or phones that already installed the app keep serving the old cached build. The animation bucket (`iron-track-media-v1`) is deliberately kept across deploys: only the shell cache is replaced.
 - **Icons** live in `public/icons/` and are listed in `public/manifest.json`. The maskable icon keeps its content inside the safe circle so a launcher that crops to a circle does not cut it.
 
 ## Where things live
@@ -66,6 +68,7 @@ Two things to keep in mind when changing the app:
 - The empty seven-day week a new account starts with: `defaultDays()` in `src/utils/helpers.js`
 - Every word the app says, English and Arabic: `src/i18n/en.js` and `src/i18n/ar.js`
 - The ready-made splits and the exercise library: `src/data/programs.js`
+- Cached animations and the download-all control: `src/lib/animationCache.js`, with the cache-first rule for the dataset host in `public/sw.js`
 - Icons and the install manifest: `public/icons/` and `public/manifest.json`
 
 ## Credits
