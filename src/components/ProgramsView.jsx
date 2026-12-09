@@ -12,16 +12,6 @@ import { exerciseCopy } from '../data/exerciseCopy.js'
 const LEVELS = ['All', 'Beginner', 'Intermediate', 'Advanced']
 const levelKey = (level) => `programs.level${level}`
 
-const WEEKDAYS = [
-  'program.mon',
-  'program.tue',
-  'program.wed',
-  'program.thu',
-  'program.fri',
-  'program.sat',
-  'program.sun',
-]
-
 export default function ProgramsView({ days, appliedProgram, onUseProgram, onLeaveProgram, onToast, onNavigate }) {
   const { t, lang } = useT()
   const [selectedId, setSelectedId] = useState(null)
@@ -30,6 +20,8 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
   const [leaving, setLeaving] = useState(false)
   const [applying, setApplying] = useState(false)
   const [openExercise, setOpenExercise] = useState(null)
+  const [openProgression, setOpenProgression] = useState(false)
+  const [openWarmup, setOpenWarmup] = useState(false)
 
   const program = selectedId ? programById(selectedId) : null
 
@@ -112,7 +104,6 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
 
   if (program) {
     const totals = programTotals(program)
-    const week = program.week || []
     const current = planSize(days)
     const hasSomethingToLose = current.exercises > 0
     const isFollowing = appliedProgram?.id === program.id
@@ -132,7 +123,6 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
               {t('program.sessionLength', { session: sessionMinutes(program.session) })}
             </div>
             <h1 className="page-title">{programName(program, t)}</h1>
-            <p className="program-hero-copy">{t(`program.copy.${program.id}.tagline`)}</p>
           </div>
           {!isFollowing && (
             <button className="btn btn-primary" onClick={() => setConfirming(true)} disabled={applying}>
@@ -141,55 +131,40 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
           )}
         </div>
 
-        <div className="program-explain">
-          <div className="program-explain-row">
-            <span className="program-explain-label">{t('program.explainSplits')}</span>
-            <p>{t(`program.copy.${program.id}.split`)}</p>
-          </div>
-          <div className="program-explain-row">
-            <span className="program-explain-label">{t('program.explainSuits')}</span>
-            <p>{t(`program.copy.${program.id}.suits`)}</p>
-          </div>
-          <div className="program-explain-row">
-            <span className="program-explain-label">{t('program.explainSession')}</span>
-            <p>{t(`program.copy.${program.id}.sessionLook`)}</p>
-          </div>
-        </div>
-
-        <div className="program-progression">
-          <div className="program-progression-head">
+        <div className="trim-notes">
+          <button
+            className="trim-note"
+            onClick={() => setOpenProgression((open) => !open)}
+            aria-expanded={openProgression}
+          >
             <i className="bi bi-graph-up-arrow" aria-hidden="true"></i>
-            <b>{t('program.progressionTitle')}</b>
-          </div>
-          <p>{t('program.progressionText')}</p>
-          <p className="program-progression-deload">{t('program.deloadText')}</p>
+            <span>{t('program.progressionNote')}</span>
+            <i className={`bi bi-chevron-${openProgression ? 'up' : 'down'}`} aria-hidden="true"></i>
+          </button>
+          {openProgression && (
+            <div className="trim-note-body">
+              <p>{t('program.progressionText')}</p>
+              <p>{t('program.deloadText')}</p>
+            </div>
+          )}
+          <button
+            className="trim-note"
+            onClick={() => setOpenWarmup((open) => !open)}
+            aria-expanded={openWarmup}
+          >
+            <i className="bi bi-activity" aria-hidden="true"></i>
+            <span>{t('program.warmupNote')}</span>
+            <i className={`bi bi-chevron-${openWarmup ? 'up' : 'down'}`} aria-hidden="true"></i>
+          </button>
+          {openWarmup && (
+            <div className="trim-note-body">
+              <p><b>{t('program.warmupTitle')}</b> {t('program.warmupText')}</p>
+              <p><b>{t('program.safetiesTitle')}</b> {t('program.safetiesText')}</p>
+            </div>
+          )}
         </div>
 
         {isFollowing && currentStrip(program)}
-
-        <div className="week-ribbon" aria-label={t('program.weekAria')}>
-          {WEEKDAYS.map((dayKey, index) => {
-            const dayNumber = week[index] || 0
-            const day = dayNumber ? program.days[dayNumber - 1] : null
-            return (
-              <div key={dayKey} className={`week-cell ${day ? 'is-training' : 'is-rest'}`}>
-                <span className="week-cell-day">{t(dayKey)}</span>
-                <span className="week-cell-title">{day ? dayTitle(day.title, t) : t('program.rest')}</span>
-                <span className="week-cell-note">
-                  {day
-                    ? t('programs.exercisesCount', { count: day.exercises.length })
-                    : t('program.recovery')}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-
-        <div className="program-totals">
-          <span><b>{totals.days}</b> {t('program.totalDays')}</span>
-          <span><b>{totals.exercises}</b> {t('program.totalExercises')}</span>
-          <span><b>{totals.sets}</b> {t('program.totalSets')}</span>
-        </div>
 
         <div className="program-days">
           {program.days.map((rawDay, dayIndex) => {
@@ -207,14 +182,6 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
                     {t('program.dayMeta', { exercises: day.exercises.length, sets: daySets })}
                   </span>
                 </header>
-
-                <div className="program-warmup">
-                  <i className="bi bi-activity" aria-hidden="true"></i>
-                  <div>
-                    <p><b>{t('program.warmupTitle')}</b> {t('program.warmupText')}</p>
-                    <p><b>{t('program.safetiesTitle')}</b> {t('program.safetiesText')}</p>
-                  </div>
-                </div>
 
                 <ul className="program-ex-list">
                   {day.exercises.map((exercise, exerciseIndex) => (
@@ -250,15 +217,6 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
               </article>
             )
           })}
-        </div>
-
-        <div className="program-foot">
-          <p>{t('program.tapHint')}</p>
-          {!isFollowing && (
-            <button className="btn btn-primary" onClick={() => setConfirming(true)} disabled={applying}>
-              <i className="bi bi-play-fill"></i> {t('program.use')}
-            </button>
-          )}
         </div>
 
         {confirming && (

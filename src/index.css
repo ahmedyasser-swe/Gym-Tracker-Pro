@@ -978,6 +978,32 @@ html[lang="ar"] .exercise-name-input { font-weight: 700; }
 }
 .program-foot p { margin: 0; color: var(--text-dim); font-size: 13px; }
 
+/* Trimmed split detail: the two rules that change what he does, one line each. */
+.trim-notes {
+  margin: 0 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.trim-note {
+  display: flex; width: 100%; gap: 10px; align-items: center;
+  padding: 12px 16px; text-align: start;
+  background: none; border: 0; color: var(--text);
+  font: inherit; font-size: 13px; line-height: 1.45; cursor: pointer;
+}
+.trim-note + .trim-note { border-top: 1px solid var(--border); }
+.trim-note > i:first-child { color: var(--green); font-size: 14px; flex: 0 0 auto; }
+.trim-note > i:last-child { margin-inline-start: auto; color: var(--text-dim); font-size: 12px; flex: 0 0 auto; }
+.trim-note-body { padding: 10px 16px 13px; border-top: 1px dashed var(--border); color: var(--text-dim); font-size: 12.5px; line-height: 1.6; }
+.trim-note-body p { margin: 0 0 6px; }
+.trim-note-body p:last-child { margin-bottom: 0; }
+
+@media (max-width: 560px) {
+  .trim-note { padding: 12px 14px; }
+  .trim-note-body { padding: 10px 14px 13px; }
+}
+
 /* ---------- Exercise details sheet ---------- */
 .ex-detail-overlay { align-items: center; }
 .ex-detail {

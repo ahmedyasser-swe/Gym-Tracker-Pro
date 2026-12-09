@@ -336,6 +336,8 @@ const en = {
   'program.progressionTitle': 'How to get stronger.',
   'program.progressionText': 'When you finish every set at the top of the rep range with 1-2 reps still in the tank, add the smallest jump the equipment allows next session (2.5 kg on a barbell, 2 kg per dumbbell, one pin on a machine) and start again at the bottom of the range. If you cannot reach the bottom of the range at the new weight, go back to the old weight and add a rep instead. If you miss the bottom of the range on two sessions in a row, take 10% off and build back up.',
   'program.deloadText': 'Every seventh week, do two-thirds of the sets at the same weights. On the six-day programs, take one extra rest day that week.',
+  'program.progressionNote': 'Add the smallest jump when you hit the top of every set. Deload on week 7.',
+  'program.warmupNote': 'Warm up 5 minutes, then 2 ramp sets on the first lift.',
   'program.warmupTitle': 'Warm-up, 5 minutes.',
   'program.warmupText': '3-4 minutes of easy cardio to get warm, then two ramp sets on the first exercise: the empty bar or a light weight for 8, then about 60% of your working weight for 5. Add one ramp set on any other barbell lift in the session. Ramp sets do not count as working sets.',
   'program.safetiesTitle': 'Set the safeties.',
