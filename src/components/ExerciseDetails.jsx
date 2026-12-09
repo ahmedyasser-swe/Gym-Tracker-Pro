@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n/index.jsx'
 import { localizeRest } from '../utils/helpers.js'
 import { exerciseCopy } from '../data/exerciseCopy.js'
 import { warmAnimation } from '../lib/animationCache.js'
+import { useDialogFocus } from '../hooks/useDialogFocus.js'
 
 /**
  * The details sheet for one exercise: the movement animation, the sets and reps
@@ -19,6 +20,8 @@ import { warmAnimation } from '../lib/animationCache.js'
 export default function ExerciseDetails({ exercise, programName, dayTitle, onClose }) {
   const { t, dir, lang } = useT()
   const [imageFailed, setImageFailed] = useState(false)
+  const sheetRef = useRef(null)
+  useDialogFocus(sheetRef, onClose)
 
   useEffect(() => {
     setImageFailed(false)
@@ -32,14 +35,9 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
   }, [exercise?.image])
 
   useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = previousOverflow
     }
   }, [onClose])
@@ -62,6 +60,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
   return (
     <div className="modal-overlay ex-detail-overlay" onClick={onClose}>
       <div
+        ref={sheetRef}
         className="ex-detail"
         dir={dir}
         role="dialog"
@@ -69,7 +68,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
         aria-labelledby="ex-detail-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <button className="ex-detail-close" onClick={onClose} aria-label={t('exercise.closeDetails')}>
+        <button className="ex-detail-close" onClick={onClose} aria-label={t('exercise.closeDetails')} data-dialog-initial>
           <i className="bi bi-x-lg"></i>
         </button>
 

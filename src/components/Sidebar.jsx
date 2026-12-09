@@ -24,6 +24,7 @@ export default function Sidebar({ active, onNavigate }) {
           className={`nav-item ${active === item.id ? 'active' : ''}`}
           onClick={() => onNavigate(item.id)}
           aria-current={active === item.id ? 'page' : undefined}
+          aria-label={t(item.key)}
         >
           {item.icon === 'dumbbell' ? (
             <i>
