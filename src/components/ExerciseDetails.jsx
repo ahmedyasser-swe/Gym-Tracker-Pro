@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../i18n/index.jsx'
 import { localizeRest } from '../utils/helpers.js'
+import { exerciseCopy } from '../data/exerciseCopy.js'
 
 /**
  * The details sheet for one exercise: the movement animation, the sets and reps
@@ -10,12 +11,12 @@ import { localizeRest } from '../utils/helpers.js'
  * data/exerciseMedia.js). If the file cannot load, or a movement has no record
  * in that dataset, the same box shows a placeholder instead of an empty frame.
  *
- * The exercise name, muscles, steps and cue are still English data, so the sheet
- * keeps a left-to-right flow; the dose row takes the app's own direction so its
- * labels read in the right order in Arabic.
+ * The name, muscle line, steps and cue come from the exercise catalogue, which
+ * carries an Arabic reading in data/exerciseCopy.ar.js, so the whole sheet
+ * follows the app's direction and language.
  */
 export default function ExerciseDetails({ exercise, programName, dayTitle, onClose }) {
-  const { t, dir } = useT()
+  const { t, dir, lang } = useT()
   const [imageFailed, setImageFailed] = useState(false)
 
   useEffect(() => {
@@ -36,13 +37,14 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
   }, [onClose])
 
   if (!exercise) return null
+  const copy = exerciseCopy(exercise, lang)
 
   const showImage = Boolean(exercise.image) && !imageFailed
   // "Barbell Bench Press" is the same movement as "Bench Press", so the note only
   // appears when the dataset is showing something genuinely named differently.
   const normalise = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]/g, '')
   const shownAs =
-    exercise.mediaName && !normalise(exercise.mediaName).includes(normalise(exercise.name))
+    lang !== 'ar' && exercise.mediaName && !normalise(exercise.mediaName).includes(normalise(exercise.name))
       ? exercise.mediaName
       : null
 
@@ -50,7 +52,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
     <div className="modal-overlay ex-detail-overlay" onClick={onClose}>
       <div
         className="ex-detail"
-        dir="ltr"
+        dir={dir}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ex-detail-title"
@@ -65,7 +67,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
             <div className="ex-figure-frame">
               <img
                 src={exercise.image}
-                alt={exercise.imageAlt || t('exercise.imageAlt', { name: exercise.name })}
+                alt={copy.imageAlt || t('exercise.imageAlt', { name: copy.name })}
                 onError={() => setImageFailed(true)}
               />
             </div>
@@ -77,7 +79,7 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
               <i className="bi bi-person-arms-up"></i>
             </div>
             <div className="ex-figure-text">
-              <span className="ex-figure-name">{exercise.name}</span>
+              <span className="ex-figure-name">{copy.name}</span>
               <span className="ex-figure-note">{t('exercise.noAnimation')}</span>
             </div>
           </div>
@@ -85,11 +87,11 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
 
         <div className="ex-detail-body">
           <div className="ex-detail-eyebrow">
-            {exercise.muscles}
+            {copy.muscles}
             <span className="ex-detail-dot">·</span>
-            {exercise.equipment}
+            {copy.equipment}
           </div>
-          <h3 id="ex-detail-title">{exercise.name}</h3>
+          <h3 id="ex-detail-title">{copy.name}</h3>
 
           <div className="ex-dose" dir={dir}>
             <div className="ex-dose-item">
@@ -108,14 +110,14 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
 
           <h4 className="ex-section-title">{t('exercise.howto')}</h4>
           <ol className="ex-steps">
-            {exercise.howto.map((step) => (
+            {copy.howto.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
 
           <div className="ex-cue">
             <i className="bi bi-lightbulb-fill"></i>
-            <p>{exercise.cue}</p>
+            <p>{copy.cue}</p>
           </div>
 
           <p className="ex-detail-source">

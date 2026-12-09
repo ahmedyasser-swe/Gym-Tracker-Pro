@@ -4,7 +4,8 @@ import ExerciseDetails from './ExerciseDetails.jsx'
 import { PROGRAMS, programById, programTotals, resolveDay } from '../data/programs.js'
 import { planSize } from '../lib/programPlan.js'
 import { useT } from '../i18n/index.jsx'
-import { localizeRest } from '../utils/helpers.js'
+import { dayFocus, dayTitle, localizeRest, programName, sessionMinutes } from '../utils/helpers.js'
+import { exerciseCopy } from '../data/exerciseCopy.js'
 
 // The level names double as the filter values and the badge text, so only the
 // way they are read is translated: programs.levelBeginner and so on.
@@ -22,7 +23,7 @@ const WEEKDAYS = [
 ]
 
 export default function ProgramsView({ days, appliedProgram, onUseProgram, onLeaveProgram, onToast, onNavigate }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [selectedId, setSelectedId] = useState(null)
   const [level, setLevel] = useState('All')
   const [confirming, setConfirming] = useState(false)
@@ -96,7 +97,7 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
   const leaveDialog = leaving && (
     <Modal
       title={t('program.leaveTitle', {
-        name: appliedProgram ? appliedProgram.name : t('program.thisProgram'),
+        name: appliedProgram ? programName(appliedProgram, t) : t('program.thisProgram'),
       })}
       message={t('program.leaveMessage', {
         days: planSize(days).days,
@@ -128,9 +129,9 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
               {t(levelKey(program.level))} <span className="program-dot">·</span>{' '}
               {t('programs.daysAWeek', { count: totals.days })}
               <span className="program-dot">·</span>{' '}
-              {t('program.sessionLength', { session: program.session })}
+              {t('program.sessionLength', { session: sessionMinutes(program.session) })}
             </div>
-            <h1 className="page-title">{program.name}</h1>
+            <h1 className="page-title">{programName(program, t)}</h1>
             <p className="program-hero-copy">{t(`program.copy.${program.id}.tagline`)}</p>
           </div>
           {!isFollowing && (
@@ -173,7 +174,7 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
             return (
               <div key={dayKey} className={`week-cell ${day ? 'is-training' : 'is-rest'}`}>
                 <span className="week-cell-day">{t(dayKey)}</span>
-                <span className="week-cell-title">{day ? day.title : t('program.rest')}</span>
+                <span className="week-cell-title">{day ? dayTitle(day.title, t) : t('program.rest')}</span>
                 <span className="week-cell-note">
                   {day
                     ? t('programs.exercisesCount', { count: day.exercises.length })
@@ -199,8 +200,8 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
                 <header className="program-day-head">
                   <span className="program-day-index">{t('program.dayBadge', { number: dayIndex + 1 })}</span>
                   <div>
-                    <h3>{day.title}</h3>
-                    <p>{day.focus}</p>
+                    <h3>{dayTitle(day.title, t)}</h3>
+                    <p>{dayFocus(day.focus, t)}</p>
                   </div>
                   <span className="program-day-meta">
                     {t('program.dayMeta', { exercises: day.exercises.length, sets: daySets })}
@@ -220,12 +221,12 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
                     <li key={`${day.title}-${exercise.id}`}>
                       <button
                         className="program-ex-row"
-                        onClick={() => setOpenExercise({ exercise, dayTitle: day.title })}
+                        onClick={() => setOpenExercise({ exercise, dayTitle: dayTitle(day.title, t) })}
                       >
                         <span className="program-ex-number">{exerciseIndex + 1}</span>
                         <span className="program-ex-main">
-                          <span className="program-ex-name">{exercise.name}</span>
-                          <span className="program-ex-muscles">{exercise.muscles}</span>
+                          <span className="program-ex-name">{exerciseCopy(exercise, lang).name}</span>
+                          <span className="program-ex-muscles">{exerciseCopy(exercise, lang).muscles}</span>
                           {lastByExercise[exercise.id] && (
                             <span className="program-ex-last">
                               {t('program.lastLabel')}{' '}
@@ -288,7 +289,7 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
           <ExerciseDetails
             exercise={openExercise.exercise}
             dayTitle={openExercise.dayTitle}
-            programName={program.name}
+            programName={programName(program, t)}
             onClose={() => setOpenExercise(null)}
           />
         )}
@@ -336,14 +337,14 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
                   <span className={`program-level level-${item.level.toLowerCase()}`}>{t(levelKey(item.level))}</span>
                 </span>
               </div>
-              <h3>{item.name}</h3>
+              <h3>{programName(item, t)}</h3>
               <p className="program-card-tagline">{t(`program.copy.${item.id}.tagline`)}</p>
               <p className="program-card-suits">
                 <i className="bi bi-person-check"></i> {t(`program.copy.${item.id}.suitsShort`)}
               </p>
               <div className="program-facts">
                 <span><i className="bi bi-calendar-week"></i> {t('programs.daysAWeek', { count: totals.days })}</span>
-                <span><i className="bi bi-clock"></i> <span className="ltr-num">{item.session}</span></span>
+                <span><i className="bi bi-clock"></i> <span className="ltr-num">{sessionMinutes(item.session)}</span> {t('program.sessionUnit')}</span>
                 <span><i className="bi bi-list-check"></i> {t('programs.exercisesCount', { count: totals.exercises })}</span>
               </div>
               <span className="program-card-open">

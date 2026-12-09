@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
+import { programName } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
 import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
 
@@ -159,7 +160,7 @@ export default function SettingsView({
             <h4>{t('settings.programTitle')}</h4>
             <p>
               {appliedProgram
-                ? t('settings.programFollowing', { name: appliedProgram.name })
+                ? t('settings.programFollowing', { name: programName(appliedProgram, t) })
                 : t('settings.programNone')}
             </p>
           </div>
