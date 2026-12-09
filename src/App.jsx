@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import PlanView from './components/PlanView.jsx'
@@ -18,9 +18,12 @@ import { programById } from './data/programs.js'
 import {
   buildProgramDays,
   clearAppliedProgramId,
+  markRestMigration,
   matchesProgram,
   readAppliedProgramId,
+  readRestMigration,
   saveAppliedProgramId,
+  withProgramRestDays,
 } from './lib/programPlan.js'
 
 export default function App() {
@@ -81,6 +84,19 @@ function Tracker({ session, onSignOut }) {
     const program = programById(appliedId)
     return program && matchesProgram(days, program) ? program : null
   }, [appliedId, days])
+
+  // A split applied before the splits carried a rest day gets one, once, in the
+  // position that split puts it. Training days are reused as they are, so every
+  // logged set stays where it is.
+  const restMigrated = useRef(false)
+  useEffect(() => {
+    if (loading || restMigrated.current || !appliedProgram || !userId) return
+    if (readRestMigration(userId)) return
+    const next = withProgramRestDays(days, appliedProgram)
+    restMigrated.current = true
+    markRestMigration(userId)
+    if (next) setDays(next)
+  }, [loading, appliedProgram, days, setDays, userId])
 
   const resetToDefault = async () => {
     await replaceAll(defaultDays())
