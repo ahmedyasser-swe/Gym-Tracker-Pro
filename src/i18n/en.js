@@ -14,7 +14,7 @@ const en = {
   'dashboard.heroTitleTop': 'BUILD YOUR',
   'dashboard.heroTitleAccent': 'STRONGER SELF',
   'dashboard.start': 'Build your split',
-  'dashboard.programs': 'Show some splits',
+  'dashboard.programs': 'Ready-Made Splits',
   'dashboard.statDays': 'Total Days',
   'dashboard.statExercises': 'Total Exercises',
   'dashboard.statSets': 'Total Sets',

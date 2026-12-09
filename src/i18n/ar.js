@@ -12,7 +12,7 @@ const ar = {
   'dashboard.heroTitleTop': 'اصنع',
   'dashboard.heroTitleAccent': 'نسختك الأقوى',
   'dashboard.start': 'ابنِ سبليتك',
-  'dashboard.programs': 'اعرض السبليتات',
+  'dashboard.programs': 'سبليت جاهز',
   'dashboard.statDays': 'إجمالي الأيام',
   'dashboard.statExercises': 'إجمالي التمارين',
   'dashboard.statSets': 'إجمالي المجموعات',
