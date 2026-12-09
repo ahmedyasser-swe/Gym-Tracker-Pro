@@ -8,18 +8,23 @@
 // The count and what happened to the note are remembered per account on the
 // device. Only the answer itself is recorded in the account, so a second phone
 // or cleared site data cannot bring the note back once it has been sent.
-export const FEEDBACK_NOTICE_VERSION = 'v2'
-export const FEEDBACK_NOTICE_USER_IDS = []
+export const FEEDBACK_NOTICE_VERSION = 'v3'
+
+// Only a feedback row created after this moment counts as an answer. It is the
+// deploy time of the build that introduced the "ask after real use" rules, so
+// answers given before it do not exempt anyone, and the owner account is asked
+// like every other. Change this one value to move the line.
+export const FEEDBACK_ANSWER_CUTOFF = '2026-12-09T18:10:00Z'
 
 // First appearance after this many actions inside the app.
 export const FEEDBACK_PROMPT_ACTIONS = 15
 // "لسه بجرّبه" is a real snooze: it comes back after this many more actions.
 export const FEEDBACK_DEFER_ACTIONS = 10
 
+// No allowlist and no owner exemption: every signed-in account is treated the
+// same way.
 export function shouldShowFeedbackNotice(userId) {
-  if (!userId) return false
-  if (FEEDBACK_NOTICE_USER_IDS.length === 0) return true
-  return FEEDBACK_NOTICE_USER_IDS.includes(userId)
+  return Boolean(userId)
 }
 
 function usageKey(userId) {

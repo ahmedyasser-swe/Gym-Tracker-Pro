@@ -16,6 +16,7 @@ import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
 import { supabase, supabaseConfigured } from './lib/supabase.js'
 import {
+  FEEDBACK_ANSWER_CUTOFF,
   FEEDBACK_NOTICE_VERSION,
   FEEDBACK_PROMPT_ACTIONS,
   actionsNeeded,
@@ -181,6 +182,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
     supabase
       .from('feedback')
       .select('id')
+      .gte('created_at', FEEDBACK_ANSWER_CUTOFF)
       .limit(1)
       .then(({ data, error }) => {
         if (cancelled || error) return
