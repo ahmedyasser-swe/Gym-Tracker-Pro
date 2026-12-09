@@ -129,7 +129,7 @@ function Tracker({ session, onSignOut }) {
         ) : (
           <>
             {page === 'dashboard' && (
-              <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} firstName={firstName} />
+              <Dashboard days={days} onNavigate={setPage} onSelectDay={setActiveDayId} firstName={firstName} onOpenPrograms={() => setPage('programs')} />
             )}
 
             {(page === 'plan') && (
@@ -147,18 +147,14 @@ function Tracker({ session, onSignOut }) {
             )}
 
             {page === 'programs' && (
-              // The programs screens are English for now, so they keep their own
-              // left-to-right flow while the rest of the app can be Arabic.
-              <div dir="ltr">
-                <ProgramsView
-                  days={days}
-                  appliedProgram={appliedProgram}
-                  onUseProgram={applyProgram}
-                  onLeaveProgram={leaveProgram}
-                  onToast={pushToast}
-                  onNavigate={setPage}
-                />
-              </div>
+              <ProgramsView
+                days={days}
+                appliedProgram={appliedProgram}
+                onUseProgram={applyProgram}
+                onLeaveProgram={leaveProgram}
+                onToast={pushToast}
+                onNavigate={setPage}
+              />
             )}
 
             {page === 'settings' && (

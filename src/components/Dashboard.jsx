@@ -5,7 +5,7 @@ import { useT } from '../i18n/index.jsx'
 const HERO_IMG = '/hero-lifter-new.jpg'
 const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
 
-export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) {
+export default function Dashboard({ days, onNavigate, onSelectDay, firstName, onOpenPrograms }) {
   const { t, dayLabel } = useT()
   const stats = globalStats(days)
 
@@ -23,9 +23,14 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName }) 
           <div className="hero-eyebrow">{t('dashboard.heroEyebrow')}</div>
           <h1 className="hero-title">{t('dashboard.heroTitleTop')}<br /><em>{t('dashboard.heroTitleAccent')}</em></h1>
           <p className="hero-copy">{t('dashboard.heroCopy')}</p>
-          <button className="btn btn-primary" onClick={() => onNavigate('plan')}>
-            <i className="bi bi-play-fill"></i> {t('dashboard.start')}
-          </button>
+          <div className="hero-actions">
+            <button className="btn btn-primary" onClick={() => onNavigate('plan')}>
+              <i className="bi bi-play-fill"></i> {t('dashboard.start')}
+            </button>
+            <button className="btn hero-programs" onClick={() => onOpenPrograms && onOpenPrograms()}>
+              <i className="bi bi-briefcase"></i> {t('dashboard.programs')}
+            </button>
+          </div>
         </div>
       </div>
 

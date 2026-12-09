@@ -242,3 +242,51 @@ export function normaliseWorkoutData(raw) {
 export function isValidWorkoutData(data) {
   return normaliseWorkoutData(data).ok
 }
+
+// Rest values are stored with English units ("2-3 min", "60 sec"). Read through
+// a copy key so the unit follows the interface language; anything unexpected is
+// returned untouched.
+export function localizeRest(rest, t) {
+  const match = /^(\d+(?:\s*[-\u2013]\s*\d+)?)\s*(min|sec)$/i.exec(String(rest || '').trim())
+  if (!match || typeof t !== 'function') return rest
+  return t(`program.restUnit.${match[2].toLowerCase()}`, { n: match[1] })
+}
+
+// Program day titles and focus lines are the app's own labels, so they are read
+// through copy keys. Anything with no key comes back exactly as the data has it.
+const slug = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+const keyed = (prefix, value, t) => {
+  const id = slug(value)
+  if (!id || typeof t !== 'function') return value
+  const key = `${prefix}.${id}`
+  const text = t(key)
+  return text === key ? value : text
+}
+
+export function dayTitle(title, t) {
+  return keyed('program.dayTitle', title, t)
+}
+
+export function dayFocus(focus, t) {
+  return keyed('program.dayFocus', focus, t)
+}
+
+// Session lengths are stored as "60-75 min"; the unit belongs to the language.
+export function sessionMinutes(session) {
+  return String(session || '').replace(/\s*min\s*$/i, '').trim()
+}
+
+// Program names are the app's own labels, so they are read through copy keys.
+// A program with no key keeps the name the data holds.
+export function programName(program, t) {
+  if (!program) return ''
+  const key = `program.name.${program.id}`
+  const text = t(key)
+  return text === key ? program.name : text
+}

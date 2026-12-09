@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
+import { programName } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
 import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
 
@@ -155,16 +156,17 @@ export default function SettingsView({
 
       <div className="card">
         <div className="settings-row">
-          <div dir="ltr">
-            <h4>Training program</h4>
+          <div>
+            <h4>{t('settings.programTitle')}</h4>
             <p>
               {appliedProgram
-                ? `You are following ${appliedProgram.name}. Switch to a different split, or leave this one and go back to an empty week.`
-                : 'Six ready-made splits - Push Pull Legs, Upper/Lower, Arnold Split and more - each with the whole week already written out.'}
+                ? t('settings.programFollowing', { name: programName(appliedProgram, t) })
+                : t('settings.programNone')}
             </p>
           </div>
           <button className="btn btn-outline" onClick={onOpenPrograms}>
-            <i className="bi bi-collection"></i> {appliedProgram ? 'Change program' : 'Browse programs'}
+            <i className="bi bi-collection"></i>{' '}
+            {appliedProgram ? t('settings.programChange') : t('settings.programBrowse')}
           </button>
         </div>
       </div>
@@ -222,16 +224,16 @@ export default function SettingsView({
         </div>
       </div>
 
-      <div className="settings-credit" dir="ltr">
+      <div className="settings-credit">
         <i className="bi bi-info-circle" aria-hidden="true"></i>
         <p>
-          <b>{MEDIA_CREDIT.title}.</b> {MEDIA_CREDIT.text}{' '}
+          <b>{t('settings.creditTitle')}.</b> {t('settings.creditText')}{' '}
           <a href={MEDIA_CREDIT.datasetUrl} target="_blank" rel="noreferrer noopener">
-            Open Exercises Dataset
+            {t('settings.creditDataset')}
           </a>
           <span className="settings-credit-sep">·</span>
           <a href={MEDIA_CREDIT.licenceUrl} target="_blank" rel="noreferrer noopener">
-            CC BY 4.0
+            <span className="ltr-num">CC BY 4.0</span>
           </a>
         </p>
       </div>
