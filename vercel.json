@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/admin",
+      "source": "/db598f3a27e697840e42",
       "destination": "/index.html"
     }
   ]

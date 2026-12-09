@@ -109,6 +109,7 @@ const ar = {
   'exercises.setsCount': '{count} مجموعة',
 
   'settings.title': 'الإعدادات',
+  'settings.adminLink': 'الملاحظات',
   'settings.subtitle': 'إدارة حسابك وبياناتك.',
   'settings.account': 'الحساب',
   'settings.signedInAs': 'مسجّل الدخول باسم {email}. برنامجك محفوظ في هذا الحساب، فينتقل معك إلى أي جهاز.',

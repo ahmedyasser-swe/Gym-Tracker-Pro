@@ -3,6 +3,7 @@ import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
 import { programName } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
+import { ADMIN_PATH, ADMIN_USER_ID } from '../lib/admin.js'
 import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
 import { useDialogFocus } from '../hooks/useDialogFocus.js'
 import {
@@ -114,12 +115,16 @@ export default function SettingsView({
   resetToDefault,
   onToast,
   userEmail,
+  userId,
   onSignOut,
   onUpdatePassword,
   appliedProgram,
   onOpenPrograms,
 }) {
   const { t, lang, setLang } = useT()
+  // Only his own account draws this link; every other account never has it in
+  // the page at all, not just hidden.
+  const isOwner = Boolean(userId) && userId === ADMIN_USER_ID
   const fileInputRef = useRef(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
@@ -427,6 +432,14 @@ export default function SettingsView({
           </button>
         </div>
       </div>
+
+      {isOwner && (
+        <p className="settings-admin-link">
+          <a href={ADMIN_PATH}>
+            <i className="bi bi-inbox" aria-hidden="true"></i> {t('settings.adminLink')}
+          </a>
+        </p>
+      )}
 
       <div className="settings-credit">
         <i className="bi bi-info-circle" aria-hidden="true"></i>

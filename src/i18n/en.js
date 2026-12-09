@@ -111,6 +111,7 @@ const en = {
   'exercises.setsCount': '{count} sets',
 
   'settings.title': 'Settings',
+  'settings.adminLink': 'Feedback notes',
   'settings.subtitle': 'Manage your account and data.',
   'settings.account': 'Account',
   'settings.signedInAs': 'Signed in as {email}. Your program is saved to this account, so it follows you to any device.',

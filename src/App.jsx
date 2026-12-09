@@ -10,6 +10,7 @@ import SetPassword from './components/SetPassword.jsx'
 import Toast from './components/Toast.jsx'
 import FeedbackNotice from './components/FeedbackNotice.jsx'
 import AdminPage from './components/AdminPage.jsx'
+import { ADMIN_PATH } from './lib/admin.js'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
@@ -46,8 +47,8 @@ export default function App() {
     )
   }
 
-  // /admin is a page of its own, not part of the app shell.
-  if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/admin') {
+  // The feedback page is a page of its own, on a path nobody can guess.
+  if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === ADMIN_PATH) {
     return <AdminPage session={session} loading={loading} />
   }
 
@@ -235,6 +236,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
                 resetToDefault={resetToDefault}
                 onToast={pushToast}
                 userEmail={session?.user?.email || ''}
+                userId={session?.user?.id || ''}
                 onSignOut={onSignOut}
                 onUpdatePassword={onUpdatePassword}
                 appliedProgram={appliedProgram}

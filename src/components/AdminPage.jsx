@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../i18n/index.jsx'
+import { ADMIN_USER_ID } from '../lib/admin.js'
 
 // His own account is the only one this page exists for. The server checks the
 // same id again, so a wrong guess here only decides what is drawn, never what
 // is readable.
-const ADMIN_USER_ID = '17ed095d-8d0f-4171-962e-5e336035f6de'
 
 function Star({ filled }) {
   return (
