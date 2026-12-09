@@ -17,9 +17,13 @@ import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
 import { supabase, supabaseConfigured } from './lib/supabase.js'
 import {
   FEEDBACK_NOTICE_VERSION,
+  FEEDBACK_PROMPT_ACTIONS,
   actionsNeeded,
+  hasActionCount,
+  loggedSetCount,
   readActionCount,
   recordActions,
+  seedActionCount,
   shouldShowFeedbackNotice,
 } from './lib/feedbackNotice.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
@@ -132,6 +136,18 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
     !noticeAnsweredAtMount &&
     !noticeClosed &&
     actionCount >= actionsNeeded(noticeState)
+
+  // Someone who was already using the app before the counter existed should not
+  // have to earn fifteen more actions. On the first run of this build only, the
+  // counter is seeded from the work already saved in the account: any set with a
+  // weight or reps in it, or a ready-made split they applied. Nothing saved means
+  // nothing seeded, so a brand-new account starts at zero.
+  useEffect(() => {
+    if (!userId || loading) return
+    if (hasActionCount(userId)) return
+    const alreadyUsed = loggedSetCount(days) > 0 || Boolean(readAppliedProgramId(userId))
+    setActionCount(seedActionCount(userId, alreadyUsed ? FEEDBACK_PROMPT_ACTIONS : 0))
+  }, [userId, loading, days])
 
   // One counted action: moving to a different section, or changing the workout.
   const countAction = useCallback(() => {
