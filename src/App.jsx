@@ -201,7 +201,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
                 onToast={pushToast}
                 userEmail={session?.user?.email || ''}
                 onSignOut={onSignOut}
-                onUpdatePassword={updatePassword}
+                onUpdatePassword={onUpdatePassword}
                 appliedProgram={appliedProgram}
                 onOpenPrograms={() => setPage('programs')}
               />
