@@ -76,10 +76,10 @@ export default function App() {
     return <AuthScreen onSignIn={signIn} onSignUp={signUp} onResetPassword={resetPassword} onResendConfirmation={resendConfirmation} />
   }
 
-  return <Tracker session={session} onSignOut={signOut} />
+  return <Tracker session={session} onSignOut={signOut} onUpdatePassword={updatePassword} />
 }
 
-function Tracker({ session, onSignOut }) {
+function Tracker({ session, onSignOut, onUpdatePassword }) {
   const { t, lang } = useT()
   const [page, setPage] = useState('dashboard')
   const [activeDayId, setActiveDayId] = useLocalStorage('iron-track:active-day', null)
