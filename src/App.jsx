@@ -14,8 +14,14 @@ import { ADMIN_PATH } from './lib/admin.js'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
-import { supabaseConfigured } from './lib/supabase.js'
-import { FEEDBACK_NOTICE_VERSION, isFeedbackNoticeDue, loggedSetCount, shouldShowFeedbackNotice } from './lib/feedbackNotice.js'
+import { supabase, supabaseConfigured } from './lib/supabase.js'
+import {
+  FEEDBACK_NOTICE_VERSION,
+  actionsNeeded,
+  readActionCount,
+  recordActions,
+  shouldShowFeedbackNotice,
+} from './lib/feedbackNotice.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 import { displayName } from './utils/names.js'
 import { useT } from './i18n/index.jsx'
@@ -100,20 +106,76 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
     setTimeout(() => setToasts((current) => current.filter((item) => item.id !== id)), 2400)
   }, [])
 
-  const { days, setDays, replaceAll, loadLatest, loading, error, justSaved, pending } = useWorkoutProgram(session, pushToast)
+  const { days, setDays: setDaysRaw, replaceAll, loadLatest, loading, error, justSaved, pending } = useWorkoutProgram(session, pushToast)
   const firstName = displayName(firstNameFromSession(session), lang)
   const userId = session?.user?.id || ''
 
-  // Ahmed's one-off note. What happened to it is remembered per account: ''
-  // until it is answered, then 'sent', 'dismissed' for good, or
-  // 'deferred:<sets logged at the time>' until that person has really used the
-  // app. A state set while the page is open only takes effect on the next load,
-  // so the thank-you stays on screen after sending.
+  // Ahmed's one-off note. Nothing is asked until the app has really been used.
+  // Use is counted as actions inside the app (see lib/feedbackNotice.js): moving
+  // to another section, and changing the workout itself. A page load alone does
+  // not count.
+  //
+  // What happened to the note is remembered per account on the device: '' until
+  // it is answered, then 'sent', 'dismissed' for good, or 'deferred:<actions at
+  // the time>' until enough further use. An answer is also recorded in the
+  // account itself, so sending it once keeps it away on any other device.
   const [noticeState, setNoticeState] = useLocalStorage(`iron-track:notice:${FEEDBACK_NOTICE_VERSION}:${userId}`, '')
   const [noticeAnsweredAtMount] = useState(() => noticeState === 'sent' || noticeState === 'dismissed')
   const [noticeClosed, setNoticeClosed] = useState(false)
+  const [actionCount, setActionCount] = useState(() => readActionCount(userId))
+  // null while the account is being asked, true when a feedback row already
+  // exists there. Until the answer is known the note stays down.
+  const [answeredOnAccount, setAnsweredOnAccount] = useState(null)
   const noticeVisible =
-    shouldShowFeedbackNotice(userId) && !noticeAnsweredAtMount && !noticeClosed && isFeedbackNoticeDue(noticeState, days)
+    shouldShowFeedbackNotice(userId) &&
+    answeredOnAccount === false &&
+    !noticeAnsweredAtMount &&
+    !noticeClosed &&
+    actionCount >= actionsNeeded(noticeState)
+
+  // One counted action: moving to a different section, or changing the workout.
+  const countAction = useCallback(() => {
+    if (!userId) return
+    setActionCount(recordActions(userId, 1))
+  }, [userId])
+
+  // Every way of moving between sections goes through here.
+  const navigate = useCallback(
+    (next) => {
+      if (next !== page) countAction()
+      setPage(next)
+    },
+    [page, countAction]
+  )
+
+  // setDays is only ever called by a person changing the plan: logging a set,
+  // adding an exercise or a day, applying a split, importing a backup.
+  const setDays = useCallback(
+    (next) => {
+      countAction()
+      return setDaysRaw(next)
+    },
+    [countAction, setDaysRaw]
+  )
+
+  // The account is the record that survives a new phone or a cleared browser.
+  useEffect(() => {
+    if (!userId || loading || !supabase) return undefined
+    let cancelled = false
+    supabase
+      .from('feedback')
+      .select('id')
+      .limit(1)
+      .then(({ data, error }) => {
+        if (cancelled || error) return
+        const answered = Array.isArray(data) && data.length > 0
+        setAnsweredOnAccount(answered)
+        if (answered) setNoticeState((current) => (current === 'dismissed' ? current : 'sent'))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [userId, loading])
 
   // Which ready-made program the plan is following. Remembered per account, and
   // only trusted while the plan on screen still looks like that program.
@@ -133,7 +195,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
     const next = withProgramRestDays(days, appliedProgram)
     restMigrated.current = true
     markRestMigration(userId)
-    if (next) setDays(next)
+    if (next) setDaysRaw(next)
   }, [loading, appliedProgram, days, setDays, userId])
 
   const resetToDefault = async () => {
@@ -165,7 +227,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
 
   return (
     <div className="app-shell">
-      <Sidebar active={page} onNavigate={setPage} />
+      <Sidebar active={page} onNavigate={navigate} />
 
       <main className="main-content">
         {noticeVisible && (
@@ -174,7 +236,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
             userId={userId}
             onSaved={() => setNoticeState('sent')}
             onDeferred={() => {
-              setNoticeState(`deferred:${loggedSetCount(days)}`)
+              setNoticeState(`deferred:${actionCount}`)
               setNoticeClosed(true)
             }}
             onDismiss={() => {
@@ -199,7 +261,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
         ) : (
           <>
             {page === 'dashboard' && (
-              <Dashboard days={days} appliedProgram={appliedProgram} onNavigate={setPage} onSelectDay={setActiveDayId} firstName={firstName} onOpenPrograms={() => setPage('programs')} />
+              <Dashboard days={days} appliedProgram={appliedProgram} onNavigate={navigate} onSelectDay={setActiveDayId} firstName={firstName} onOpenPrograms={() => navigate('programs')} />
             )}
 
             {(page === 'plan') && (
@@ -214,7 +276,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
             )}
 
             {page === 'exercises' && (
-              <ExercisesView days={days} onNavigate={setPage} setActiveDayId={setActiveDayId} />
+              <ExercisesView days={days} onNavigate={navigate} setActiveDayId={setActiveDayId} />
             )}
 
             {page === 'programs' && (
@@ -224,7 +286,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
                 onUseProgram={applyProgram}
                 onLeaveProgram={leaveProgram}
                 onToast={pushToast}
-                onNavigate={setPage}
+                onNavigate={navigate}
               />
             )}
 
@@ -240,7 +302,7 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
                 onSignOut={onSignOut}
                 onUpdatePassword={onUpdatePassword}
                 appliedProgram={appliedProgram}
-                onOpenPrograms={() => setPage('programs')}
+                onOpenPrograms={() => navigate('programs')}
               />
             )}
           </>

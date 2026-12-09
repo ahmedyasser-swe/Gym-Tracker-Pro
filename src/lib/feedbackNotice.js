@@ -1,11 +1,20 @@
 // Ahmed's one-off note asking people how the app is working for them.
 //
-// It goes to every signed-in account. FEEDBACK_NOTICE_USER_IDS is the gate: a
-// non-empty list limits the note to those accounts, and an empty list (what we
-// ship now) means everyone. Bump FEEDBACK_NOTICE_VERSION when the wording
-// changes and people should be asked again.
+// Nothing is asked until the app has really been used. "Use" is counted as
+// actions inside the app: moving to another section, and changing the workout
+// itself (logging a set, adding an exercise or a day, saving a split). A page
+// load on its own never counts.
+//
+// The count and what happened to the note are remembered per account on the
+// device. Only the answer itself is recorded in the account, so a second phone
+// or cleared site data cannot bring the note back once it has been sent.
 export const FEEDBACK_NOTICE_VERSION = 'v2'
 export const FEEDBACK_NOTICE_USER_IDS = []
+
+// First appearance after this many actions inside the app.
+export const FEEDBACK_PROMPT_ACTIONS = 15
+// "لسه بجرّبه" is a real snooze: it comes back after this many more actions.
+export const FEEDBACK_DEFER_ACTIONS = 10
 
 export function shouldShowFeedbackNotice(userId) {
   if (!userId) return false
@@ -13,30 +22,38 @@ export function shouldShowFeedbackNotice(userId) {
   return FEEDBACK_NOTICE_USER_IDS.includes(userId)
 }
 
-// How many sets a person has actually filled in. A set row exists from the
-// start with empty weight and reps, so only a set with either of them counts as
-// logged work.
-export function loggedSetCount(days) {
-  let count = 0
-  for (const day of days || []) {
-    for (const exercise of day.exercises || []) {
-      for (const set of exercise.sets || []) {
-        const weight = String(set.weight ?? '').trim()
-        const reps = String(set.reps ?? '').trim()
-        if (weight || reps) count += 1
-      }
-    }
-  }
-  return count
+function usageKey(userId) {
+  return `iron-track:usage:${FEEDBACK_NOTICE_VERSION}:${userId}`
 }
 
-// "A few sets" is three. Someone who asked to be left alone until they have
-// really used the app is asked again only once they have logged three more sets
-// than they had when they deferred, and never before three.
-const FEW_SETS = 3
+/** How many meaningful actions this account has taken on this device. */
+export function readActionCount(userId) {
+  if (!userId) return 0
+  try {
+    const raw = Number(window.localStorage.getItem(usageKey(userId)))
+    return Number.isFinite(raw) && raw > 0 ? raw : 0
+  } catch {
+    return 0
+  }
+}
 
-export function isFeedbackNoticeDue(state, days) {
-  if (typeof state !== 'string' || !state.startsWith('deferred')) return true
-  const baseline = Number(state.split(':')[1]) || 0
-  return loggedSetCount(days) >= Math.max(baseline + FEW_SETS, FEW_SETS)
+/** Add to the count and return the new total. */
+export function recordActions(userId, by = 1) {
+  if (!userId) return 0
+  const total = readActionCount(userId) + by
+  try {
+    window.localStorage.setItem(usageKey(userId), String(total))
+  } catch {
+    // a full disk should not break the app
+  }
+  return total
+}
+
+/** How many actions are needed before the note may appear again. */
+export function actionsNeeded(state) {
+  if (typeof state === 'string' && state.startsWith('deferred')) {
+    const baseline = Number(state.split(':')[1]) || 0
+    return baseline + FEEDBACK_DEFER_ACTIONS
+  }
+  return FEEDBACK_PROMPT_ACTIONS
 }
