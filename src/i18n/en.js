@@ -385,6 +385,12 @@ const en = {
   'program.safetiesTitle': 'Set the safeties.',
   'program.safetiesText': 'On bench press and back squat, set the rack pins at the height of your lowest rep. If you are benching alone, use dumbbells instead.',
   'program.lastLabel': 'last:',
+
+  'notice.feedbackAria': 'A note from Ahmed',
+  'notice.feedbackMessage': "I'm Ahmed, I built IRON TRACK. Thanks for using it. Tell me what you think, honestly: what works for you, and what doesn't. It decides what I build next.",
+  'notice.feedbackButton': 'Message me on WhatsApp',
+  'notice.feedbackPrefill': 'Hi Ahmed, about IRON TRACK: ',
+  'notice.feedbackDismiss': 'Dismiss the note',
 }
 
 export default en

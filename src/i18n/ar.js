@@ -382,6 +382,12 @@ const ar = {
   'program.safetiesTitle': 'اضبط الأمان.',
   'program.safetiesText': 'في البنش برس والسكوات الخلفي، اضبط مسامير الحامل على ارتفاع أدنى تكرار لك. وإذا كنت تتمرّن على البنش وحدك، استخدم الدمبل بدلًا منه.',
   'program.lastLabel': 'آخر مرة:',
+
+  'notice.feedbackAria': 'رسالة من أحمد',
+  'notice.feedbackMessage': 'أنا أحمد، اللي عامل IRON TRACK. شكرًا إنك بتستخدمه. قولّي رأيك بصراحة: إيه اللي ماشي كويس وإيه اللي محتاج يتظبط، رأيك بيفرق في اللي هعمله بعد كده.',
+  'notice.feedbackButton': 'كلّمني على واتساب',
+  'notice.feedbackPrefill': 'أهلًا يا أحمد، بخصوص IRON TRACK: ',
+  'notice.feedbackDismiss': 'اقفل الرسالة',
 }
 
 export default ar

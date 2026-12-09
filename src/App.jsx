@@ -8,10 +8,12 @@ import SettingsView from './components/SettingsView.jsx'
 import AuthScreen from './components/AuthScreen.jsx'
 import SetPassword from './components/SetPassword.jsx'
 import Toast from './components/Toast.jsx'
+import FeedbackNotice from './components/FeedbackNotice.jsx'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
 import { supabaseConfigured } from './lib/supabase.js'
+import { FEEDBACK_NOTICE_VERSION, shouldShowFeedbackNotice } from './lib/feedbackNotice.js'
 import { defaultDays, firstNameFromSession, makeId } from './utils/helpers.js'
 import { displayName } from './utils/names.js'
 import { useT } from './i18n/index.jsx'
@@ -95,6 +97,10 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
   const firstName = displayName(firstNameFromSession(session), lang)
   const userId = session?.user?.id || ''
 
+  // Ahmed's one-off note, shown until it is dismissed and remembered per account.
+  const [noticeDismissed, setNoticeDismissed] = useLocalStorage(`iron-track:notice:${FEEDBACK_NOTICE_VERSION}:${userId}`, false)
+  const showFeedbackNotice = shouldShowFeedbackNotice(userId) && !noticeDismissed
+
   // Which ready-made program the plan is following. Remembered per account, and
   // only trusted while the plan on screen still looks like that program.
   const [appliedId, setAppliedId] = useState(() => readAppliedProgramId(userId))
@@ -148,6 +154,8 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
       <Sidebar active={page} onNavigate={setPage} />
 
       <main className="main-content">
+        {showFeedbackNotice && <FeedbackNotice onDismiss={() => setNoticeDismissed(true)} />}
+
         {error && (
           <div className="app-banner" role="status">
             <i className="bi bi-cloud-slash"></i>
