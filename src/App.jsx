@@ -97,9 +97,10 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
   const firstName = displayName(firstNameFromSession(session), lang)
   const userId = session?.user?.id || ''
 
-  // Ahmed's one-off note, shown until it is dismissed and remembered per account.
-  const [noticeDismissed, setNoticeDismissed] = useLocalStorage(`iron-track:notice:${FEEDBACK_NOTICE_VERSION}:${userId}`, false)
-  const showFeedbackNotice = shouldShowFeedbackNotice(userId) && !noticeDismissed
+  // Ahmed's one-off note. What happened to it is remembered per account:
+  // '' until it is answered or closed, then 'sent' or 'dismissed'.
+  const [noticeState, setNoticeState] = useLocalStorage(`iron-track:notice:${FEEDBACK_NOTICE_VERSION}:${userId}`, '')
+  const [noticeVisible, setNoticeVisible] = useState(() => shouldShowFeedbackNotice(userId) && !noticeState)
 
   // Which ready-made program the plan is following. Remembered per account, and
   // only trusted while the plan on screen still looks like that program.
@@ -154,7 +155,17 @@ function Tracker({ session, onSignOut, onUpdatePassword }) {
       <Sidebar active={page} onNavigate={setPage} />
 
       <main className="main-content">
-        {showFeedbackNotice && <FeedbackNotice onDismiss={() => setNoticeDismissed(true)} />}
+        {noticeVisible && (
+          <FeedbackNotice
+            name={firstName}
+            userId={userId}
+            onSaved={() => setNoticeState('sent')}
+            onDismiss={() => {
+              setNoticeState((current) => (current === 'sent' ? current : 'dismissed'))
+              setNoticeVisible(false)
+            }}
+          />
+        )}
 
         {error && (
           <div className="app-banner" role="status">

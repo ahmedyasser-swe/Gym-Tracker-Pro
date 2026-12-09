@@ -387,9 +387,16 @@ const en = {
   'program.lastLabel': 'last:',
 
   'notice.feedbackAria': 'A note from Ahmed',
-  'notice.feedbackMessage': "I'm Ahmed, I built IRON TRACK. Thanks for using it. Tell me what you think, honestly: what works for you, and what doesn't. It decides what I build next.",
-  'notice.feedbackButton': 'Message me on WhatsApp',
-  'notice.feedbackPrefill': 'Hi Ahmed, about IRON TRACK: ',
+  'notice.feedbackGreeting': 'Welcome, {name}',
+  'notice.feedbackMessage': "Thanks for using IRON TRACK. How is it working for you? Give it a rating, or leave me a note.",
+  'notice.feedbackRateAria': 'Rate IRON TRACK',
+  'notice.feedbackStar': '{count} out of 5',
+  'notice.feedbackNotesAria': 'Your note',
+  'notice.feedbackNotesPlaceholder': 'Anything you want to tell me (optional)',
+  'notice.feedbackSend': 'Send',
+  'notice.feedbackSending': 'Sending...',
+  'notice.feedbackError': "That didn't save. Check your connection and try again.",
+  'notice.feedbackThanks': 'Thank you. I read every note.',
   'notice.feedbackDismiss': 'Dismiss the note',
 }
 

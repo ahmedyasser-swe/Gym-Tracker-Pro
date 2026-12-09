@@ -384,9 +384,16 @@ const ar = {
   'program.lastLabel': 'آخر مرة:',
 
   'notice.feedbackAria': 'رسالة من أحمد',
-  'notice.feedbackMessage': 'أنا أحمد، اللي عامل IRON TRACK. شكرًا إنك بتستخدمه. قولّي رأيك بصراحة: إيه اللي ماشي كويس وإيه اللي محتاج يتظبط، رأيك بيفرق في اللي هعمله بعد كده.',
-  'notice.feedbackButton': 'كلّمني على واتساب',
-  'notice.feedbackPrefill': 'أهلًا يا أحمد، بخصوص IRON TRACK: ',
+  'notice.feedbackGreeting': 'أهلًا يا {name}',
+  'notice.feedbackMessage': 'شكرًا إنك بتستخدم IRON TRACK. إيه رأيك فيه؟ قيّمه بالنجوم، أو اكتبلي ملاحظة.',
+  'notice.feedbackRateAria': 'قيّم IRON TRACK',
+  'notice.feedbackStar': '{count} من 5',
+  'notice.feedbackNotesAria': 'ملاحظتك',
+  'notice.feedbackNotesPlaceholder': 'لو عندك حاجة عايز تقولها (اختياري)',
+  'notice.feedbackSend': 'ابعت',
+  'notice.feedbackSending': 'بيتبعت...',
+  'notice.feedbackError': 'ملاحظتك ما اتحفظتش. اتأكد من النت وجرّب تاني.',
+  'notice.feedbackThanks': 'شكرًا ليك. بقرا كل ملاحظة.',
   'notice.feedbackDismiss': 'اقفل الرسالة',
 }
 
