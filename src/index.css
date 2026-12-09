@@ -523,6 +523,14 @@ a { color: inherit; }
 .settings-row h4 { margin: 0 0 3px; font-size: 15px; }
 .settings-row p { margin: 0; font-size: 13px; color: var(--text-dim); max-width: 420px; }
 
+/* Downloading the exercise animations: a bar that fills from the reading edge,
+   with the count underneath. The download runs in the background, so this only
+   reports it and never holds up the rest of the page. */
+.anim-progress { padding: 4px 0 16px; }
+.anim-progress-track { height: 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.anim-progress-fill { display: block; height: 100%; background: var(--red); border-radius: 999px; transition: width 0.2s ease; }
+.anim-progress p { margin: 8px 0 0; font-size: 12.5px; color: var(--text-dim); }
+
 .saved-badge {
   position: fixed; top: 18px; right: 20px; z-index: 150;
   background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.4); color: var(--green);

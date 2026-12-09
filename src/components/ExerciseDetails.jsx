@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useT } from '../i18n/index.jsx'
 import { localizeRest } from '../utils/helpers.js'
 import { exerciseCopy } from '../data/exerciseCopy.js'
+import { warmAnimation } from '../lib/animationCache.js'
 
 /**
  * The details sheet for one exercise: the movement animation, the sets and reps
@@ -22,6 +23,13 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
   useEffect(() => {
     setImageFailed(false)
   }, [exercise?.id])
+
+  // The first time a movement is opened, its animation is put on the device so
+  // it plays again with no connection. This runs alongside the image load and
+  // never blocks the sheet from opening.
+  useEffect(() => {
+    warmAnimation(exercise?.image)
+  }, [exercise?.image])
 
   useEffect(() => {
     const onKeyDown = (event) => {

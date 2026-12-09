@@ -1,9 +1,16 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { normaliseWorkoutData } from '../utils/helpers.js'
 import { programName } from '../utils/helpers.js'
 import { LANGUAGES, useT } from '../i18n/index.jsx'
 import { MEDIA_CREDIT } from '../data/exerciseMedia.js'
+import {
+  animationState,
+  clearAnimations,
+  downloadAllAnimations,
+  storedAnimations,
+  subscribeAnimations,
+} from '../lib/animationCache.js'
 
 export default function SettingsView({
   days,
@@ -23,6 +30,38 @@ export default function SettingsView({
   const [importError, setImportError] = useState('')
   const [importNotice, setImportNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [animations, setAnimations] = useState(animationState())
+  const [stored, setStored] = useState({ ready: false, count: 0, bytes: 0, total: 0, supported: true })
+
+  // The download lives outside this component, so it keeps running if the user
+  // leaves Settings, and the progress shown here always matches it.
+  useEffect(() => subscribeAnimations(setAnimations), [])
+
+  useEffect(() => {
+    let alive = true
+    storedAnimations().then((info) => {
+      if (alive) setStored(info)
+    })
+    return () => {
+      alive = false
+    }
+  }, [animations.status, animations.done])
+
+  const sizeLabel = (bytes) => {
+    const mb = bytes / (1024 * 1024)
+    const text = mb >= 0.1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
+    // Isolated so a Latin size reads left to right inside Arabic text.
+    return `\u2066${text}\u2069`
+  }
+
+  const handleClearAnimations = async () => {
+    await clearAnimations()
+    setStored(await storedAnimations())
+    onToast(t('settings.animCleared'))
+  }
+
+  const animPercent = animations.total > 0 ? Math.round((animations.done / animations.total) * 100) : 0
+  const animRunning = animations.status === 'running'
 
   const exportData = async () => {
     setBusy(true)
@@ -220,6 +259,64 @@ export default function SettingsView({
           </div>
           <button className="btn btn-danger" onClick={() => setConfirmReset(true)} disabled={busy}>
             <i className="bi bi-arrow-counterclockwise"></i> {t('settings.reset')}
+          </button>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="settings-row">
+          <div>
+            <h4>{t('settings.animTitle')}</h4>
+            <p>{t('settings.animCopy')}</p>
+          </div>
+          <button
+            className="btn btn-outline"
+            onClick={downloadAllAnimations}
+            disabled={animRunning || !stored.supported}
+          >
+            <i className="bi bi-cloud-arrow-down"></i> {t('settings.animDownload')}
+          </button>
+        </div>
+
+        {animRunning && (
+          <div className="anim-progress" role="status" aria-live="polite">
+            <div className="anim-progress-track">
+              <span className="anim-progress-fill" style={{ width: `${animPercent}%` }} />
+            </div>
+            <p>{t('settings.animDownloading', { done: animations.done, total: animations.total })}</p>
+          </div>
+        )}
+
+        {animations.status === 'error' && (
+          <div className="import-alert error" role="alert">
+            <i className="bi bi-exclamation-triangle-fill"></i>
+            <div>
+              <strong>{t('settings.animFailedTitle')}</strong>
+              <p>{t('settings.animFailed', { message: animations.error })}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="settings-row">
+          <div>
+            <p>
+              {!stored.supported
+                ? t('settings.animUnsupported')
+                : stored.count === 0
+                  ? t('settings.animStoredNone')
+                  : t('settings.animStored', {
+                      count: stored.count,
+                      total: stored.total,
+                      size: sizeLabel(stored.bytes),
+                    })}
+            </p>
+          </div>
+          <button
+            className="btn btn-danger"
+            onClick={handleClearAnimations}
+            disabled={animRunning || stored.count === 0}
+          >
+            <i className="bi bi-trash3"></i> {t('settings.animClear')}
           </button>
         </div>
       </div>
