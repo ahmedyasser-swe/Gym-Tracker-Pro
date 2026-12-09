@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iron-track-v41';
+const CACHE_NAME = 'iron-track-v42';
 // The exercise animations keep their own bucket. A shell update then never
 // throws away the few megabytes a user asked to keep for offline use, and
 // clearing the animations never touches the app itself.
@@ -64,6 +64,9 @@ self.addEventListener('fetch', (event) => {
   // Only this app's own files are cached. Account and auth requests go
   // straight to the network and are never stored.
   if (requestUrl.origin !== self.location.origin) return;
+  // The admin feedback endpoint carries other people's names and notes: it is
+  // never cached on the device.
+  if (requestUrl.pathname.startsWith('/api/')) return;
   if (requestUrl.pathname.startsWith('/auth/') || requestUrl.pathname.startsWith('/rest/')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {

@@ -9,6 +9,7 @@ import AuthScreen from './components/AuthScreen.jsx'
 import SetPassword from './components/SetPassword.jsx'
 import Toast from './components/Toast.jsx'
 import FeedbackNotice from './components/FeedbackNotice.jsx'
+import AdminPage from './components/AdminPage.jsx'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAuth } from './hooks/useAuth.js'
 import { useWorkoutProgram } from './hooks/useWorkoutProgram.js'
@@ -43,6 +44,11 @@ export default function App() {
         </div>
       </div>
     )
+  }
+
+  // /admin is a page of its own, not part of the app shell.
+  if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/admin') {
+    return <AdminPage session={session} loading={loading} />
   }
 
   if (loading) {

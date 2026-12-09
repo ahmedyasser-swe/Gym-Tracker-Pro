@@ -674,6 +674,48 @@ a { color: inherit; }
   color: #ffd7a1; background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.38);
   border-radius: var(--radius-sm); padding: 10px 13px; margin-bottom: 18px;
 }
+/* ---------- Private feedback page ---------- */
+.admin-shell {
+  min-height: 100vh; width: 100%; max-width: 780px; margin: 0 auto;
+  padding: 32px 18px 64px; display: flex; flex-direction: column; gap: 18px;
+}
+.admin-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+}
+.admin-card h1, .admin-head h1 { font-family: var(--font-display); font-size: 30px; margin: 0; color: var(--text); letter-spacing: .5px; }
+.admin-eyebrow { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--red); font-weight: 700; margin: 0; }
+.admin-muted { color: var(--text-dim); font-size: 13px; margin: 0; line-height: 1.6; }
+.admin-small { font-size: 12px; }
+.admin-gate { max-width: 420px; margin: 40px auto 0; width: 100%; }
+.admin-passcode {
+  width: 100%; padding: 11px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03); color: var(--text); font-family: var(--font-body); font-size: 14px;
+}
+.admin-passcode:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.admin-error { color: #ff6b72; font-size: 12.5px; margin: 0; }
+.admin-404 { margin: 60px auto 0; max-width: 420px; width: 100%; }
+.admin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.admin-back { font-size: 12.5px; padding: 9px 14px; }
+.admin-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.admin-stat {
+  flex: 1 1 140px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;
+}
+.admin-stat-value { font-family: var(--font-display); font-size: 30px; color: var(--text); line-height: 1; }
+.admin-stat-label { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-dim); font-weight: 600; }
+.admin-empty { color: var(--text-dim); font-size: 13.5px; }
+.admin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.admin-entry {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 15px 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.admin-entry-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin-stars { display: inline-flex; gap: 3px; color: #f7b32b; }
+.admin-when { margin-inline-start: auto; color: var(--text-dim); font-size: 12px; }
+.admin-message { margin: 0; font-size: 14px; line-height: 1.65; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-who { margin: 0; font-size: 12.5px; color: var(--text); font-weight: 600; }
+
 /* ---------- Ahmed's one-off note ---------- */
 .feedback-banner {
   display: flex; align-items: flex-start; gap: 12px;
