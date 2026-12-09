@@ -19,8 +19,8 @@ export function buildProgramDays(program) {
       name: day.title,
       description: `${program.name} · ${day.focus}`,
       status: 'not-started',
-      isRest: false,
-      exercises: day.exercises.map((exercise) => ({
+      isRest: rawDay.rest === true,
+      exercises: (rawDay.rest === true ? [] : day.exercises).map((exercise) => ({
         id: makeId('exercise'),
         name: exercise.name,
         description: `${exercise.sets} x ${exercise.reps} reps · rest ${exercise.rest}`,
@@ -86,10 +86,16 @@ export function clearAppliedProgramId(userId) {
  */
 export function matchesProgram(days, program) {
   if (!program || !Array.isArray(days)) return false
-  if (days.length !== program.days.length) return false
-  const names = program.days.map((day) => day.title.trim().toLowerCase())
-  const current = days.map((day) => String(day.name || '').trim().toLowerCase())
-  if (names.some((name, index) => name !== current[index])) return false
-  const planned = program.days.reduce((sum, day) => sum + day.exercises.length, 0)
-  return planSize(days).exercises === planned
+  // Rest days are the split's own recovery, not something the person logs, so
+  // they are left out of the comparison. A plan applied before the splits
+  // carried a rest day still counts as following that split.
+  const training = (list) => list.filter((day) => !day.isRest && day.rest !== true)
+  const planned = training(program.days)
+  const current = training(days)
+  if (current.length !== planned.length) return false
+  const names = planned.map((day) => day.title.trim().toLowerCase())
+  const currentNames = current.map((day) => String(day.name || '').trim().toLowerCase())
+  if (names.some((name, index) => name !== currentNames[index])) return false
+  const plannedExercises = planned.reduce((sum, day) => sum + day.exercises.length, 0)
+  return planSize(current).exercises === plannedExercises
 }

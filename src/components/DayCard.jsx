@@ -23,7 +23,7 @@ const REST_TIPS = [
   { icon: 'bi-brightness-high', titleKey: 'day.restDaylightTitle', bodyKey: 'day.restDaylight' },
 ]
 
-export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
+export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast, locked = false }) {
   const { t } = useT()
   const [confirmDeleteDay, setConfirmDeleteDay] = useState(false)
   const [focusExerciseId, setFocusExerciseId] = useState(null)
@@ -139,9 +139,11 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
           <i className="bi bi-clipboard-x"></i>
           <h4>{t('day.emptyExercisesTitle')}</h4>
           <p>{t('day.emptyExercisesBody')}</p>
-          <button className="btn btn-primary" style={{ marginTop: 14 }} onClick={addExercise}>
-            <i className="bi bi-plus-lg"></i> {t('day.addExercise')}
-          </button>
+          {!locked && (
+            <button className="btn btn-primary" style={{ marginTop: 14 }} onClick={addExercise}>
+              <i className="bi bi-plus-lg"></i> {t('day.addExercise')}
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -150,15 +152,19 @@ export default function DayCard({ day, onUpdateDay, onDeleteDay, onToast }) {
               key={ex.id}
               exercise={ex}
               number={index + 1}
+              locked={locked}
+              dayName={day.name}
               autoFocus={ex.id === focusExerciseId}
               onUpdate={(updated) => updateExercise(ex.id, updated)}
               onDelete={() => deleteExercise(ex.id)}
               onToast={onToast}
             />
           ))}
-          <button className="btn btn-outline" onClick={addExercise}>
-            <i className="bi bi-plus-lg"></i> {t('day.addExercise')}
-          </button>
+          {!locked && (
+            <button className="btn btn-outline" onClick={addExercise}>
+              <i className="bi bi-plus-lg"></i> {t('day.addExercise')}
+            </button>
+          )}
         </>
       )}
     </div>

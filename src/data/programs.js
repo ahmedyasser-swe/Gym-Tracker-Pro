@@ -592,6 +592,12 @@ export const PROGRAMS = [
         ],
       },
       {
+        title: 'Rest',
+        focus: 'Recovery',
+        rest: true,
+        exercises: [],
+      },
+      {
         title: 'Full Body B',
         focus: 'Hinge, press, row',
         exercises: [
@@ -602,6 +608,12 @@ export const PROGRAMS = [
           { id: 'standing-calf-raise', sets: 3, reps: '12-15', rest: '60 sec' },
           { id: 'cable-crunch', sets: 3, reps: '12-15', rest: '60 sec' },
         ],
+      },
+      {
+        title: 'Rest',
+        focus: 'Recovery',
+        rest: true,
+        exercises: [],
       },
       {
         title: 'Full Body C',
@@ -666,6 +678,12 @@ export const PROGRAMS = [
           { id: 'standing-calf-raise', sets: 4, reps: '12-15', rest: '60 sec' },
           { id: 'hanging-leg-raise', sets: 3, reps: '10-15', rest: '60 sec' },
         ],
+      },
+      {
+        title: 'Rest',
+        focus: 'Recovery',
+        rest: true,
+        exercises: [],
       },
       {
         title: 'Push B',
@@ -743,6 +761,12 @@ export const PROGRAMS = [
         ],
       },
       {
+        title: 'Rest',
+        focus: 'Recovery',
+        rest: true,
+        exercises: [],
+      },
+      {
         title: 'Upper B',
         focus: 'More reps, more machines',
         exercises: [
@@ -808,6 +832,12 @@ export const PROGRAMS = [
           { id: 'barbell-curl', sets: 3, reps: '8-12', rest: '60 sec' },
           { id: 'standing-calf-raise', sets: 4, reps: '12-15', rest: '60 sec' },
         ],
+      },
+      {
+        title: 'Rest',
+        focus: 'Recovery',
+        rest: true,
+        exercises: [],
       },
       {
         title: 'Anterior 2',
@@ -887,6 +917,12 @@ export const PROGRAMS = [
           { id: 'standing-calf-raise', sets: 4, reps: '12-15', rest: '60 sec' },
           { id: 'hanging-leg-raise', sets: 3, reps: '10-15', rest: '60 sec' },
         ],
+      },
+      {
+        title: 'Rest',
+        focus: 'Recovery',
+        rest: true,
+        exercises: [],
       },
       {
         title: 'Chest & Back B',
@@ -984,6 +1020,12 @@ export const PROGRAMS = [
         ],
       },
       {
+        title: 'Rest',
+        focus: 'Recovery',
+        rest: true,
+        exercises: [],
+      },
+      {
         title: 'Legs',
         focus: 'Quads, hamstrings, calves',
         exercises: [
@@ -1022,6 +1064,21 @@ export function resolveDay(day) {
     ...day,
     exercises: day.exercises.map(resolveExercise).filter(Boolean),
   }
+}
+
+/**
+ * The how-to sheet needs the catalogue record: the animation, the steps and the
+ * cue live there, not on the plan row, which only keeps a name and a dose. A
+ * plan row is matched back to its movement by name, so a program applied before
+ * this existed still finds its animation. A name the catalogue does not know
+ * returns null, and the screens show no control rather than an empty one.
+ */
+export function catalogueByName(name) {
+  const wanted = String(name || '').trim().toLowerCase()
+  if (!wanted) return null
+  const id = Object.keys(EXERCISES).find((key) => EXERCISES[key].name.toLowerCase() === wanted)
+  if (!id) return null
+  return resolveExercise({ id, sets: 0, reps: '', rest: '' })
 }
 
 export function programById(id) {

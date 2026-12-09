@@ -5,9 +5,19 @@ import { useT } from '../i18n/index.jsx'
 const HERO_IMG = '/hero-lifter-new.jpg'
 const HERO_IMG_DESK = '/hero-lifter-wide.jpg'
 
-export default function Dashboard({ days, onNavigate, onSelectDay, firstName, onOpenPrograms }) {
+export default function Dashboard({ days, appliedProgram, onNavigate, onSelectDay, firstName, onOpenPrograms }) {
   const { t, dayLabel } = useT()
   const stats = globalStats(days)
+
+  // Where "continue" goes: the first training day that is not finished yet, so
+  // the button lands on the session he is up to rather than on day one again.
+  const nextDay = days.find((day) => !day.isRest && dayStatus(day) !== 'completed')
+    || days.find((day) => !day.isRest)
+    || days[0]
+  const continueSplit = () => {
+    if (nextDay) onSelectDay(nextDay.id)
+    onNavigate('plan')
+  }
 
   return (
     <div>
@@ -23,12 +33,25 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName, on
           <div className="hero-eyebrow">{t('dashboard.heroEyebrow')}</div>
           <h1 className="hero-title">{t('dashboard.heroTitleTop')}<br /><em>{t('dashboard.heroTitleAccent')}</em></h1>
           <div className="hero-actions">
-            <button className="btn btn-primary" onClick={() => onNavigate('plan')}>
-              <i className="bi bi-play-fill"></i> {t('dashboard.start')}
-            </button>
-            <button className="btn hero-programs" onClick={() => onOpenPrograms && onOpenPrograms()}>
-              <i className="bi bi-layers"></i> {t('dashboard.programs')}
-            </button>
+            {appliedProgram ? (
+              <>
+                <button className="btn btn-primary" onClick={continueSplit}>
+                  <i className="bi bi-play-fill"></i> {t('dashboard.continueSplit')}
+                </button>
+                <button className="btn hero-programs hero-quiet" onClick={() => onOpenPrograms && onOpenPrograms()}>
+                  <i className="bi bi-layers"></i> {t('dashboard.programs')}
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="btn btn-primary" onClick={() => onNavigate('plan')}>
+                  <i className="bi bi-play-fill"></i> {t('dashboard.start')}
+                </button>
+                <button className="btn hero-programs" onClick={() => onOpenPrograms && onOpenPrograms()}>
+                  <i className="bi bi-layers"></i> {t('dashboard.programs')}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -55,7 +78,9 @@ export default function Dashboard({ days, onNavigate, onSelectDay, firstName, on
             onClick={() => { onSelectDay(day.id); onNavigate('plan') }}
           >
             {dayLabel(day.name)}
-            {day.isRest && <span style={{ opacity: 0.6, fontWeight: 500 }}>{t('dashboard.restSuffix')}</span>}
+            {day.isRest && !/^\s*rest\s*$/i.test(String(day.name || '')) && (
+              <span style={{ opacity: 0.6, fontWeight: 500 }}>{t('dashboard.restSuffix')}</span>
+            )}
           </button>
         ))}
       </div>

@@ -25,7 +25,10 @@ function readSaved() {
 function dayLabel(name, lang) {
   if (lang !== 'ar' || typeof name !== 'string') return name
   const match = /^\s*day\s*(\d+)\s*$/i.exec(name)
-  return match ? `يوم ${match[1]}` : name
+  if (match) return `يوم ${match[1]}`
+  // A ready-made split names its own rest day "Rest"; in Arabic it reads راحة.
+  if (/^\s*rest\s*$/i.test(name)) return 'راحة'
+  return name
 }
 
 // Latin digits joined by a hyphen read backwards inside Arabic text ("2-3"

@@ -65,6 +65,19 @@ export function dayStatus(day) {
   return done === exercises.length ? 'completed' : 'in-progress'
 }
 
+// A plan row keeps its dose in one line of text ("3 x 8-12 reps · rest 90 sec")
+// because that is how a program writes it. The how-to sheet wants the three
+// numbers on their own, so they are read back out of that line.
+export function readDose(exercise) {
+  const sets = Array.isArray(exercise?.sets) ? exercise.sets.length : Number(exercise?.sets) || 0
+  const match = /(\d+)\s*x\s*([^\u00b7]+?)\s*reps\s*\u00b7\s*rest\s*(.+)$/i.exec(String(exercise?.description || ''))
+  return {
+    sets,
+    reps: match ? match[2].trim() : '',
+    rest: match ? match[3].trim() : '',
+  }
+}
+
 export function dayStats(day) {
   const exercises = day.exercises || []
   const totalExercises = exercises.length

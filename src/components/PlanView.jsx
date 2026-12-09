@@ -3,7 +3,7 @@ import DayCard from './DayCard.jsx'
 import { makeId, dayStatus } from '../utils/helpers.js'
 import { useT } from '../i18n/index.jsx'
 
-export default function PlanView({ days, setDays, activeDayId, setActiveDayId, onToast }) {
+export default function PlanView({ days, setDays, activeDayId, setActiveDayId, onToast, locked = false }) {
   const { t, dayLabel } = useT()
 
   useEffect(() => {
@@ -65,15 +65,18 @@ export default function PlanView({ days, setDays, activeDayId, setActiveDayId, o
             {dayLabel(day.name)}
           </button>
         ))}
-        <button className="day-pill day-pill-add" onClick={addDay}>
-          <i className="bi bi-plus-lg"></i> {t('plan.addDay')}
-        </button>
+        {!locked && (
+          <button className="day-pill day-pill-add" onClick={addDay}>
+            <i className="bi bi-plus-lg"></i> {t('plan.addDay')}
+          </button>
+        )}
       </div>
 
       <div className="card">
         <DayCard
           key={activeDay.id}
           day={activeDay}
+          locked={locked}
           onUpdateDay={updateDay}
           onDeleteDay={() => deleteDay(activeDay.id)}
           onToast={onToast}

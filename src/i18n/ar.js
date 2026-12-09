@@ -12,6 +12,7 @@ const ar = {
   'dashboard.heroTitleTop': 'اصنع',
   'dashboard.heroTitleAccent': 'نسختك الأقوى',
   'dashboard.start': 'ابنِ نظامك',
+  'dashboard.continueSplit': 'متابعة نظامي',
   'dashboard.programs': 'أنظمة جاهزة',
   'dashboard.statDays': 'إجمالي الأيام',
   'dashboard.statExercises': 'إجمالي التمارين',
@@ -71,6 +72,7 @@ const ar = {
   'day.restDaylightTitle': 'ضوء النهار',
   'day.restDaylight': 'من 10 إلى 15 دقيقة في الخارج تساعد نومك الليلة.',
 
+  'exercise.openHowTo': 'طريقة الأداء',
   'exercise.nameAria': 'اسم التمرين',
   'exercise.namePlaceholder': 'اسم التمرين',
   'exercise.descPlaceholder': 'أضف وصفاً (العضلة، ملاحظات الأداء، الإيقاع)...',
@@ -196,6 +198,7 @@ const ar = {
   'program.explainSession': 'شكل الجلسة',
   'program.weekAria': 'أسبوع التدريب',
   'program.rest': 'راحة',
+  'program.restTip': 'مفيش حاجة تتسجل النهاردة. نام وأكل كويس وارجع أقوى.',
   'program.recovery': 'استشفاء',
   'program.mon': 'الاثنين',
   'program.tue': 'الثلاثاء',

@@ -39,6 +39,9 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
   if (!exercise) return null
   const copy = exerciseCopy(exercise, lang)
 
+  // A plan row keeps its sets as the actual set records; a program row keeps the
+  // number. Both open this sheet, so the count is read either way.
+  const setCount = Array.isArray(exercise.sets) ? exercise.sets.length : exercise.sets
   const showImage = Boolean(exercise.image) && !imageFailed
   // "Barbell Bench Press" is the same movement as "Bench Press", so the note only
   // appears when the dataset is showing something genuinely named differently.
@@ -95,17 +98,21 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
 
           <div className="ex-dose" dir={dir}>
             <div className="ex-dose-item">
-              <span className="ex-dose-value">{exercise.sets}</span>
+              <span className="ex-dose-value">{setCount}</span>
               <span className="ex-dose-label">{t('exercise.detailSets')}</span>
             </div>
-            <div className="ex-dose-item">
-              <span className="ex-dose-value">{exercise.reps}</span>
-              <span className="ex-dose-label">{t('exercise.detailReps')}</span>
-            </div>
-            <div className="ex-dose-item">
-              <span className="ex-dose-value">{localizeRest(exercise.rest, t)}</span>
-              <span className="ex-dose-label">{t('exercise.detailRest')}</span>
-            </div>
+            {exercise.reps && (
+              <div className="ex-dose-item">
+                <span className="ex-dose-value">{exercise.reps}</span>
+                <span className="ex-dose-label">{t('exercise.detailReps')}</span>
+              </div>
+            )}
+            {exercise.rest && (
+              <div className="ex-dose-item">
+                <span className="ex-dose-value">{localizeRest(exercise.rest, t)}</span>
+                <span className="ex-dose-label">{t('exercise.detailRest')}</span>
+              </div>
+            )}
           </div>
 
           <h4 className="ex-section-title">{t('exercise.howto')}</h4>
@@ -120,9 +127,11 @@ export default function ExerciseDetails({ exercise, programName, dayTitle, onClo
             <p>{copy.cue}</p>
           </div>
 
-          <p className="ex-detail-source">
-            {dayTitle} · {programName}
-          </p>
+          {(dayTitle || programName) && (
+            <p className="ex-detail-source">
+              {[dayTitle, programName].filter(Boolean).join(' · ')}
+            </p>
+          )}
         </div>
       </div>
     </div>

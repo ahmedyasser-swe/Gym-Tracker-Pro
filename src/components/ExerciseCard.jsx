@@ -1,11 +1,25 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import SetRow from './SetRow.jsx'
-import { newSet } from '../utils/helpers.js'
+import HowToButton from './HowToButton.jsx'
+import ExerciseDetails from './ExerciseDetails.jsx'
+import { catalogueByName } from '../data/programs.js'
+import { newSet, readDose } from '../utils/helpers.js'
 import { useT } from '../i18n/index.jsx'
 
-export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, onDelete, onToast }) {
+export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, onDelete, onToast, locked = false, dayName = '' }) {
   const { t } = useT()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [openHowTo, setOpenHowTo] = useState(false)
+
+  // The sheet needs the catalogue record, not this stored row: the animation
+  // and the steps live there. A movement the catalogue does not know gets no
+  // control at all rather than one that opens an empty sheet.
+  const howToExercise = useMemo(() => {
+    const match = catalogueByName(exercise.name)
+    if (!match) return null
+    const dose = readDose(exercise)
+    return { ...match, sets: dose.sets, reps: dose.reps, rest: dose.rest }
+  }, [exercise])
 
   const update = (patch) => onUpdate({ ...exercise, ...patch })
 
@@ -42,6 +56,7 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
             aria-label={t('exercise.nameAria')}
             placeholder={t('exercise.namePlaceholder')}
           />
+          {howToExercise && <HowToButton onClick={() => setOpenHowTo(true)} />}
           <button
             className={`exercise-check ${exercise.completed ? 'done' : ''}`}
             onClick={toggleComplete}
@@ -85,11 +100,22 @@ export default function ExerciseCard({ exercise, number, autoFocus, onUpdate, on
       ))}
 
       <div className="exercise-footer">
-        <button className="btn btn-sm btn-outline" onClick={addSet}>
-          <i className="bi bi-plus-lg"></i> {t('exercise.addSet')}
-        </button>
+        {!locked && (
+          <button className="btn btn-sm btn-outline" onClick={addSet}>
+            <i className="bi bi-plus-lg"></i> {t('exercise.addSet')}
+          </button>
+        )}
         <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>{setCount}</span>
       </div>
+
+      {openHowTo && howToExercise && (
+        <ExerciseDetails
+          exercise={howToExercise}
+          dayTitle={dayName}
+          programName=""
+          onClose={() => setOpenHowTo(false)}
+        />
+      )}
     </div>
   )
 }

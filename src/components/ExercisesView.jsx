@@ -1,10 +1,15 @@
 import { useState, useMemo } from 'react'
 import { useT } from '../i18n/index.jsx'
+import HowToButton from './HowToButton.jsx'
+import ExerciseDetails from './ExerciseDetails.jsx'
+import { catalogueByName } from '../data/programs.js'
+import { readDose } from '../utils/helpers.js'
 
 export default function ExercisesView({ days, onNavigate, setActiveDayId }) {
   const { t, dayLabel } = useT()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all') // all | completed | pending
+  const [openHowTo, setOpenHowTo] = useState(null)
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -20,6 +25,15 @@ export default function ExercisesView({ days, onNavigate, setActiveDayId }) {
     })
     return rows
   }, [days, query, filter])
+
+  // The same sheet as the split and the plan: the catalogue record plus the
+  // dose this plan asks for. No record means no control, never an empty one.
+  const howToFor = (ex) => {
+    const match = catalogueByName(ex.name)
+    if (!match) return null
+    const dose = readDose(ex)
+    return { ...match, sets: dose.sets, reps: dose.reps, rest: dose.rest, day: ex.dayName }
+  }
 
   return (
     <div>
@@ -76,10 +90,19 @@ export default function ExercisesView({ days, onNavigate, setActiveDayId }) {
                   {dayLabel(day.name)} · {t('exercises.setsCount', { count: ex.sets.length })}
                 </div>
               </div>
-              <i className="bi bi-chevron-right chevron" style={{ color: 'var(--text-dim)' }}></i>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {howToFor(ex) && (
+                  <HowToButton onClick={() => setOpenHowTo(howToFor(ex))} />
+                )}
+                <i className="bi bi-chevron-right chevron" style={{ color: 'var(--text-dim)' }}></i>
+              </div>
             </div>
           </div>
         ))
+      )}
+
+      {openHowTo && (
+        <ExerciseDetails exercise={openHowTo} dayTitle="" programName="" onClose={() => setOpenHowTo(null)} />
       )}
     </div>
   )

@@ -14,6 +14,7 @@ const en = {
   'dashboard.heroTitleTop': 'BUILD YOUR',
   'dashboard.heroTitleAccent': 'STRONGER SELF',
   'dashboard.start': 'Build your split',
+  'dashboard.continueSplit': 'Continue my split',
   'dashboard.programs': 'Ready-Made Splits',
   'dashboard.statDays': 'Total Days',
   'dashboard.statExercises': 'Total Exercises',
@@ -73,6 +74,7 @@ const en = {
   'day.restDaylightTitle': 'Daylight',
   'day.restDaylight': '10 to 15 minutes outside helps you sleep tonight.',
 
+  'exercise.openHowTo': 'How to do it',
   'exercise.nameAria': 'Exercise name',
   'exercise.namePlaceholder': 'Exercise name',
   'exercise.descPlaceholder': 'Add a description (muscle group, cues, tempo)...',
@@ -199,6 +201,7 @@ const en = {
   'program.explainSession': 'A session looks like',
   'program.weekAria': 'The training week',
   'program.rest': 'Rest',
+  'program.restTip': 'Nothing to log today. Sleep, eat, and come back stronger.',
   'program.recovery': 'Recovery',
   'program.mon': 'Mon',
   'program.tue': 'Tue',

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Modal from './Modal.jsx'
 import ExerciseDetails from './ExerciseDetails.jsx'
+import HowToButton from './HowToButton.jsx'
 import { PROGRAMS, programById, programTotals, resolveDay } from '../data/programs.js'
 import { planSize } from '../lib/programPlan.js'
 import { useT } from '../i18n/index.jsx'
@@ -9,6 +10,9 @@ import { exerciseCopy } from '../data/exerciseCopy.js'
 
 // The level names double as the filter values and the badge text, so only the
 // way they are read is translated: programs.levelBeginner and so on.
+const REST_IMG = '/rest-bg-desktop.jpg'
+const REST_IMG_PHONE = '/rest-bg-phone.jpg'
+
 const LEVELS = ['All', 'Beginner', 'Intermediate', 'Advanced']
 const levelKey = (level) => `programs.level${level}`
 
@@ -170,6 +174,34 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
           {program.days.map((rawDay, dayIndex) => {
             const day = resolveDay(rawDay)
             const daySets = day.exercises.reduce((sum, ex) => sum + ex.sets, 0)
+
+            // A rest day is one of the numbered days of the split, so it keeps
+            // its number and its place in the order. It is quieter than a
+            // training day, holds no lifts, and carries the recovery image and
+            // one line instead of an exercise list. Nothing on it opens.
+            if (rawDay.rest === true) {
+              return (
+                <article className="program-day is-rest" key={`rest-${dayIndex}`}>
+                  <header className="program-day-head">
+                    <span className="program-day-index">{t('program.dayBadge', { number: dayIndex + 1 })}</span>
+                    <div>
+                      <h3>{t('program.rest')}</h3>
+                      <p>{t('program.recovery')}</p>
+                    </div>
+                  </header>
+                  <div
+                    className="program-rest"
+                    style={{ '--rest-img': `url(${REST_IMG})`, '--rest-img-phone': `url(${REST_IMG_PHONE})` }}
+                  >
+                    <p className="program-rest-tip">
+                      <i className="bi bi-moon-stars" aria-hidden="true"></i>
+                      <span>{t('program.restTip')}</span>
+                    </p>
+                  </div>
+                </article>
+              )
+            }
+
             return (
               <article className="program-day" key={day.title}>
                 <header className="program-day-head">
@@ -186,9 +218,17 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
                 <ul className="program-ex-list">
                   {day.exercises.map((exercise, exerciseIndex) => (
                     <li key={`${day.title}-${exercise.id}`}>
-                      <button
+                      <div
                         className="program-ex-row"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setOpenExercise({ exercise, dayTitle: dayTitle(day.title, t) })}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            setOpenExercise({ exercise, dayTitle: dayTitle(day.title, t) })
+                          }
+                        }}
                       >
                         <span className="program-ex-number">{exerciseIndex + 1}</span>
                         <span className="program-ex-main">
@@ -209,8 +249,8 @@ export default function ProgramsView({ days, appliedProgram, onUseProgram, onLea
                           </span>
                           <span className="program-ex-dose-sub">{t('program.doseRest', { rest: localizeRest(exercise.rest, t) })}</span>
                         </span>
-                        <i className="bi bi-info-circle program-ex-info" aria-hidden="true"></i>
-                      </button>
+                        <HowToButton onClick={() => setOpenExercise({ exercise, dayTitle: dayTitle(day.title, t) })} />
+                      </div>
                     </li>
                   ))}
                 </ul>
