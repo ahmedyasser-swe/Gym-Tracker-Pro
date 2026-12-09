@@ -1,7 +1,12 @@
 node_modules
 dist
-.DS_Store
-*.local
+.vite
+.vercel
+
+# local env overrides; the committed defaults live in src/lib/supabase.js
 .env
 .env.*
 !.env.example
+
+.DS_Store
+*.log

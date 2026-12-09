@@ -1,57 +1,68 @@
 # IRON TRACK — Workout Tracker
 
-A professional gym workout planner and tracker built with React + Vite. Dark, athletic, red/black theme.
-Created by **Ahmed Yasser**.
+A gym workout planner and set tracker that installs like an app. You build a weekly plan or start from a ready-made split, log every set as you train it, and your program is saved to your account so it follows you to any device.
 
-## Features
-- Weekly workout program starting with 7 days, unlimited "+ Add Day"
-- Rename/delete/edit days, add unlimited exercises per day
-- Exercises are numbered inside each day; the numbers follow the list, so they renumber when one is deleted
-- A new exercise starts with an empty name field and the cursor already in it
-- Per-exercise sets with weight (KG, decimals supported) and reps
-- Tick an exercise from the checkbox at the right of its title row
-- A day's status (Not Started / In Progress / Completed) is worked out from how many of its exercises are ticked, so there is no status to set by hand
-- Auto-save to LocalStorage — no save button, "Changes saved automatically" badge
-- Dashboard with live stats: total days, exercises, sets, completion %
-- Progress bar for the active day
-- Global exercise search + filter (all / pending / completed)
-- Export your program as JSON; import checks the file first, repairs incomplete records (missing names, sets or ids) instead of failing, and tells you what it repaired
-- Reset-to-default with confirmation modal (never deletes accidentally)
-- Toast notifications, confirmation dialogs before every delete
-- Error recovery screen: if a saved record can't be displayed, you get Try again / Reload / Start over instead of a blank page
-- Installable PWA with offline support (manifest + service worker)
-- Fully responsive: sidebar on desktop, bottom nav on mobile
-- No accounts and no sync yet: everything stays in this browser
+Built by **Ahmed Yasser**.
 
-## Run locally
+**Live app:** https://gym-tracker-pro-eight.vercel.app
+
+## What it does
+
+**Accounts.** Sign up with an email and password. Your program lives in your account, not in the browser, so it opens on any phone or laptop you sign in on. If the project requires email confirmation, the app tells you to check your inbox before signing in.
+
+**Your own plan.** A week of days, each with its own exercises. Add, rename or delete days and exercises, add sets, type a weight in kilograms and a rep count. Tick an exercise when it is done; the day's status (Not Started / In Progress / Completed) is worked out from what is ticked, so there is no status to set by hand.
+
+**Rest days.** Any day can be marked as a rest day. It shows recovery guidance instead of a workout, and it does not count against your completion.
+
+**Ready-made splits.** Six programs, each with the whole week already written: Full Body Starter, Push Pull Legs, Upper / Lower, Anterior / Posterior, Arnold Split and Body Part Split, sorted by level. Each one shows its week, what it splits and who it suits, plus how to progress, when to deload, how to warm up and how to set the safeties. Starting a split replaces your plan, so the app asks first and says what it will delete.
+
+**Exercise library.** 39 movements with the muscles they train, the equipment, step-by-step instructions and a cue, plus an animation of the movement. Search across your whole program and filter by pending or completed.
+
+**Two languages.** English and Arabic, with the Arabic layout running right to left. Switching the language never changes the program you wrote.
+
+**Dashboard.** Days, exercises, sets and completion for the week, plus the day you are on.
+
+**Your data.** Export the whole program as JSON, import a backup (it is checked and repaired rather than rejected if a record is incomplete), or reset back to an empty week. Every destructive action asks first.
+
+**Installable and offline-tolerant.** It installs to the home screen with its own icon, keeps the app shell cached, and if the account cannot be reached it shows the copy of your program saved on the device and says so. Changes made offline are retried on your next change.
+
+## Stack
+
+- React 18 and Vite 5, no UI framework: hand-written CSS in `src/index.css`
+- Supabase for Postgres and authentication, through `@supabase/supabase-js`
+- Deployed on Vercel
+
+Data is stored as `days` → `exercises` → `sets`, one row per user in Postgres. The client reads and writes them as three flat single-table queries and stitches them together in `src/lib/workoutRepo.js`, so a PostgREST schema cache problem cannot break every load at once.
+
+## Run it locally
+
+Node 18 or newer.
+
 ```bash
 npm install
 npm run dev
 ```
 
-## Build for production
 ```bash
-npm run build
-npm run preview
+npm run build     # production build into dist/
+npm run preview   # serve that build
 ```
 
-## Deploy to Vercel
-1. Push this project to a GitHub repo (or use GitHub Desktop, as you already do).
-2. Go to vercel.com → New Project → import the repo.
-3. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`.
-4. Deploy — no backend or server config needed.
+No environment setup is needed: the Supabase project URL and the publishable key are committed in `src/lib/supabase.js`, both of them public by design (the publishable key is the one every browser needs). To point the app at a different Supabase project, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.env.example`); they win over the committed defaults. Never put a service role key or any secret in this front end.
 
-## Install as a PWA
-Open the deployed URL on your phone → browser menu → "Add to Home Screen" / "Install app".
+## Deploy
 
-## Customize
-- **Colors/theme**: edit the CSS variables at the top of `src/index.css` (`--bg`, `--red`, `--blue`, etc).
-- **Default days**: edit `defaultDays()` in `src/utils/helpers.js`.
-- **App name/branding**: `index.html` `<title>`, `public/manifest.json`, and `src/components/Sidebar.jsx`.
-- **Icons**: replace the PNGs in `public/icons/` (keep the same filenames/sizes).
+Vercel, connected to this repository. Framework preset **Vite**, build command `npm run build`, output directory `dist`. Pushing to `main` deploys.
 
-## Data storage
-All data lives in the browser's LocalStorage under the key `iron-track:days`. There is no account and no sync, and nothing is sent to a server, so export regularly if you switch browsers or devices.
+Two things to keep in mind when changing the app:
 
----
-© 2026 Ahmed Yasser — All Rights Reserved.
+- **Bump the service worker.** `CACHE_NAME` in `public/sw.js` has to change on every deploy, or phones that already installed the app keep serving the old cached build.
+- **Icons** live in `public/icons/` and are listed in `public/manifest.json`. The maskable icon keeps its content inside the safe circle so a launcher that crops to a circle does not cut it.
+
+## Credits
+
+Exercise animations and steps come from the [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, used under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence. The app points at the dataset's own files rather than copying them into this repo, and the credit line in Settings has to stay visible: attribution is the condition of the licence.
+
+## Licence
+
+© 2026 Ahmed Yasser. All rights reserved.

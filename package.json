@@ -1,8 +1,19 @@
 {
   "name": "iron-track",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
+  "description": "IRON TRACK — a gym workout planner and set tracker with accounts and sync, installable as a PWA.",
+  "author": "Ahmed Yasser",
+  "license": "UNLICENSED",
+  "homepage": "https://gym-tracker-pro-eight.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmedyasser-swe/Gym-Tracker-Pro.git"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
